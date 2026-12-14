@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BankaYonetim.Business/BankaYonetim.Business.csproj" />
+    <Project Path="src/BankaYonetim.Data/BankaYonetim.Data.csproj" />
+    <Project Path="src/BankaYonetim.Entities/BankaYonetim.Entities.csproj" />
+    <Project Path="src/BankaYonetim.UI/BankaYonetim.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BankaYonetim.Tests/BankaYonetim.Tests.csproj" />
+  </Folder>
+</Solution>
