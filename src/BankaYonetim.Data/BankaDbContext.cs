@@ -1,0 +1,117 @@
+using BankaYonetim.Entities;
+using BankaYonetim.Entities.Hesaplar;
+using BankaYonetim.Entities.Musteriler;
+using Microsoft.EntityFrameworkCore;
+
+namespace BankaYonetim.Data;
+
+public class BankaDbContext : DbContext
+{
+    public BankaDbContext(DbContextOptions<BankaDbContext> secenekler) : base(secenekler) { }
+
+    public DbSet<Sube> Subeler => Set<Sube>();
+    public DbSet<Personel> Personeller => Set<Personel>();
+    public DbSet<Musteri> Musteriler => Set<Musteri>();
+    public DbSet<Hesap> Hesaplar => Set<Hesap>();
+    public DbSet<Islem> Islemler => Set<Islem>();
+
+    /// <summary>Verilen SQLite dosyasına bağlanan bir bağlam oluşturur.</summary>
+    public static BankaDbContext Olustur(string? dosyaYolu = null)
+    {
+        dosyaYolu ??= VeritabaniYolu.Varsayilan();
+        Directory.CreateDirectory(Path.GetDirectoryName(dosyaYolu)!);
+        var secenekler = new DbContextOptionsBuilder<BankaDbContext>()
+            .UseSqlite(VeritabaniYolu.BaglantiDizesi(dosyaYolu))
+            .Options;
+        return new BankaDbContext(secenekler);
+    }
+
+    protected override void OnModelCreating(ModelBuilder mb)
+    {
+        mb.Entity<Sube>(e =>
+        {
+            e.ToTable("Subeler");
+            e.Property(s => s.Ad).HasMaxLength(80).IsRequired();
+            e.Property(s => s.Il).HasMaxLength(40).IsRequired();
+            e.Property(s => s.Adres).HasMaxLength(250);
+        });
+
+        mb.Entity<Personel>(e =>
+        {
+            e.ToTable("Personeller");
+            e.Property(p => p.AdSoyad).HasMaxLength(100).IsRequired();
+            e.Property(p => p.KullaniciAdi).HasMaxLength(40).IsRequired();
+            e.HasIndex(p => p.KullaniciAdi).IsUnique();
+            e.Property(p => p.Rol).HasConversion<string>().HasMaxLength(10);
+            e.HasOne(p => p.Sube).WithMany(s => s.Personeller)
+                .HasForeignKey(p => p.SubeId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Tablo başına hiyerarşi (TPH): bireysel ve kurumsal müşteriler tek tabloda, "Tip" sütunuyla ayrılır.
+        mb.Entity<Musteri>(e =>
+        {
+            e.ToTable("Musteriler");
+            e.HasDiscriminator<string>("Tip")
+                .HasValue<BireyselMusteri>("Bireysel")
+                .HasValue<KurumsalMusteri>("Kurumsal");
+            e.Property<string>("Tip").HasMaxLength(10);
+            e.Property(m => m.MusteriNo).HasMaxLength(12).IsRequired();
+            e.HasIndex(m => m.MusteriNo).IsUnique();
+            e.Property(m => m.Telefon).HasMaxLength(15);
+            e.Property(m => m.Eposta).HasMaxLength(120);
+            e.Property(m => m.Adres).HasMaxLength(250);
+            e.HasOne(m => m.Sube).WithMany(s => s.Musteriler)
+                .HasForeignKey(m => m.SubeId).OnDelete(DeleteBehavior.Restrict);
+        });
+        mb.Entity<BireyselMusteri>(e =>
+        {
+            e.Property(m => m.Ad).HasMaxLength(50);
+            e.Property(m => m.Soyad).HasMaxLength(50);
+            e.Property(m => m.Tckn).HasMaxLength(11);
+            e.HasIndex(m => m.Tckn).IsUnique();
+        });
+        mb.Entity<KurumsalMusteri>(e =>
+        {
+            e.Property(m => m.Unvan).HasMaxLength(150);
+            e.Property(m => m.VergiNo).HasMaxLength(10);
+            e.HasIndex(m => m.VergiNo).IsUnique();
+        });
+
+        mb.Entity<Hesap>(e =>
+        {
+            e.ToTable("Hesaplar");
+            e.HasDiscriminator<string>("Tip")
+                .HasValue<VadesizHesap>("Vadesiz")
+                .HasValue<VadeliHesap>("Vadeli")
+                .HasValue<DovizHesap>("Doviz");
+            e.Property<string>("Tip").HasMaxLength(10);
+            e.Property(h => h.Iban).HasMaxLength(26).IsRequired();
+            e.HasIndex(h => h.Iban).IsUnique();
+            e.Property(h => h.Bakiye).HasPrecision(18, 2);
+            e.Property(h => h.ParaBirimi).HasConversion<string>().HasMaxLength(3);
+            e.Property(h => h.Durum).HasConversion<string>().HasMaxLength(10);
+            e.HasOne(h => h.Musteri).WithMany(m => m.Hesaplar)
+                .HasForeignKey(h => h.MusteriId).OnDelete(DeleteBehavior.Restrict);
+        });
+        mb.Entity<VadesizHesap>().Property(h => h.GunlukLimit).HasPrecision(18, 2);
+        mb.Entity<VadeliHesap>().Property(h => h.FaizOrani).HasPrecision(6, 4);
+
+        mb.Entity<Islem>(e =>
+        {
+            e.ToTable("Islemler");
+            e.Property(i => i.Tur).HasConversion<string>().HasMaxLength(12);
+            e.Property(i => i.Tutar).HasPrecision(18, 2);
+            e.Property(i => i.Aciklama).HasMaxLength(200);
+            e.Property(i => i.RiskNedeni).HasMaxLength(200);
+            e.Property(i => i.IncelemeDurumu).HasConversion<string>().HasMaxLength(10);
+            e.HasIndex(i => i.Tarih);
+            e.HasIndex(i => i.RiskPuani);
+            e.HasOne(i => i.Hesap).WithMany(h => h.Islemler)
+                .HasForeignKey(i => i.HesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(i => i.KarsiHesap).WithMany()
+                .HasForeignKey(i => i.KarsiHesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(i => i.Personel).WithMany()
+                .HasForeignKey(i => i.PersonelId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}
