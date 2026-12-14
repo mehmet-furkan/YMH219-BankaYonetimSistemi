@@ -1,0 +1,34 @@
+using BankaYonetim.Entities.Hesaplar;
+
+namespace BankaYonetim.Entities;
+
+public class Islem : VarlikTabani
+{
+    public IslemTuru Tur { get; set; }
+    public decimal Tutar { get; set; }
+    public DateTime Tarih { get; set; }
+    public string Aciklama { get; set; } = "";
+
+    public int HesapId { get; set; }
+    public Hesap? Hesap { get; set; }
+
+    /// <summary>Havalede paranın gittiği ya da geldiği hesap.</summary>
+    public int? KarsiHesapId { get; set; }
+    public Hesap? KarsiHesap { get; set; }
+
+    public int PersonelId { get; set; }
+    public Personel? Personel { get; set; }
+
+    /// <summary>Yapay zekânın verdiği risk puanı (0-100).</summary>
+    public int RiskPuani { get; set; }
+    public string RiskNedeni { get; set; } = "";
+    public IncelemeDurumu IncelemeDurumu { get; set; } = IncelemeDurumu.Bekliyor;
+
+    /// <summary>Yalnızca örnek veride kullanılır: modelin eğitimi için işlemin bilinen etiketi.</summary>
+    public bool? EgitimEtiketi { get; set; }
+
+    public bool SupheliMi => RiskPuani >= 70;
+
+    /// <summary>Hesabın bakiyesini artıran işlem mi?</summary>
+    public bool GirisMi => Tur is IslemTuru.Yatirma or IslemTuru.GelenHavale or IslemTuru.Faiz;
+}
