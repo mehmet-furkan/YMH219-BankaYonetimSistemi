@@ -20,5 +20,11 @@ src/BankaYonetim.UI         → WinForms + DevExpress arayüzü
 tests/BankaYonetim.Tests    → birim testleri
 ```
 
+## Yapay zekâ kullanımı
+Bu projede yapay zekâ iki ayrı şekilde yer alıyor:
+
+1. **Uygulamanın özelliği olarak:** ML.NET ile eğitilen bir sınıflandırma modeli her para işlemine 0–100 arası bir risk puanı verir ve olağan dışı işlemleri "şüpheli" olarak işaretler. Model uygulamanın içinde çalışır, internet gerektirmez. Eğitim verisi gerçek banka verisi değildir; örnek veri yükleyicinin ürettiği sentetik veridir.
+2. **Geliştirme aracı olarak:** Kodun yazımında, birim testlerinde ve belgelerde Anthropic'in **Claude Code** yapay zekâ asistanından yararlanıldı. Konu, kapsam, ekranlar ve tasarım kararları öğrenci tarafından belirlendi; üretilen kod derlenip testlerle denetlendi. Ayrıntılar yazılı raporda yer alıyor.
+
 ---
 **Mehmet Furkan Akyar** — 240541056
