@@ -1,0 +1,99 @@
+using BankaYonetim.Data;
+using BankaYonetim.Entities;
+using BankaYonetim.UI.Ortak;
+using DevExpress.XtraBars;
+using DevExpress.XtraBars.Navigation;
+using DevExpress.XtraBars.Ribbon;
+
+namespace BankaYonetim.UI.Formlar;
+
+/// <summary>
+/// Uygulamanın ana penceresi: üstte Ribbon, solda menü (AccordionControl),
+/// ortada sekmeli içerik alanı (XtraTabbedMdiManager), altta durum çubuğu.
+/// </summary>
+public partial class AnaForm : RibbonForm
+{
+    private readonly BankaDbContext _baglam;
+    private readonly Personel _personel;
+
+    /// <summary>Kullanıcı "Oturumu kapat"a bastıysa true; Program giriş ekranını yeniden açar.</summary>
+    public bool OturumKapatildi { get; private set; }
+
+    public AnaForm(BankaDbContext baglam, Personel personel)
+    {
+        InitializeComponent();
+        _baglam = baglam;
+        _personel = personel;
+
+        // Menü öğelerine hangi ekranı açacaklarını Tag üzerinden bağlıyoruz.
+        acePanel.Tag = "Panel";
+        aceMusteriler.Tag = "Müşteriler";
+        aceHesaplar.Tag = "Hesaplar";
+        aceParaIslemleri.Tag = "Para Yatır / Çek";
+        aceHavale.Tag = "Havale";
+        aceIslemGecmisi.Tag = "İşlem Geçmişi";
+        aceSupheliIslemler.Tag = "Şüpheli İşlemler";
+        acePersonel.Tag = "Personel";
+        aceSubeler.Tag = "Şubeler";
+
+        RolaGoreMenuyuAyarla();
+        DurumCubugunuDoldur();
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        EkranAc(acePanel);
+    }
+
+    /// <summary>Yönetim menüsü (personel ve şube ekranları) yalnızca Admin rolüne görünür.</summary>
+    private void RolaGoreMenuyuAyarla()
+    {
+        aceGrupYonetim.Visible = _personel.AdminMi;
+    }
+
+    private void DurumCubugunuDoldur()
+    {
+        if (_personel.Sube is null)
+            _baglam.Entry(_personel).Reference(p => p.Sube).Load();
+
+        bsiKullanici.Caption = $"Kullanıcı: {_personel.AdSoyad} ({(_personel.AdminMi ? "Yönetici" : "Gişe")})";
+        bsiSube.Caption = $"Şube: {_personel.Sube?.Ad}";
+        bsiTarih.Caption = DateTime.Now.ToString("dd MMMM yyyy, dddd");
+    }
+
+    private void accordion_ElementClick(object? sender, ElementClickEventArgs e)
+    {
+        if (e.Element.Style == ElementStyle.Item)
+            EkranAc(e.Element);
+    }
+
+    /// <summary>Ekran zaten açıksa o sekmeye geçer, değilse yeni sekme açar.</summary>
+    private void EkranAc(AccordionControlElement oge)
+    {
+        string anahtar = (string)oge.Tag!;
+        var acik = MdiChildren.OfType<IcerikFormu>().FirstOrDefault(f => f.Anahtar == anahtar);
+        if (acik is not null)
+        {
+            acik.Activate();
+            return;
+        }
+
+        var form = new IcerikFormu(anahtar, oge.Text, EkranOlustur(anahtar)) { MdiParent = this };
+        form.Show();
+    }
+
+    /// <summary>Anahtara karşılık gelen ekranı oluşturur. Ekranlar yazıldıkça buraya eklenecek.</summary>
+    private Control EkranOlustur(string anahtar) => anahtar switch
+    {
+        _ => new HazirlaniyorControl(anahtar)
+    };
+
+    private void bbiOturumuKapat_ItemClick(object? sender, ItemClickEventArgs e)
+    {
+        OturumKapatildi = true;
+        Close();
+    }
+
+    private void bbiCikis_ItemClick(object? sender, ItemClickEventArgs e) => Close();
+}

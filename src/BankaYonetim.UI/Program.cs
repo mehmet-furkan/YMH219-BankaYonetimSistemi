@@ -43,13 +43,10 @@ static class Program
                 personel = giris.GirisYapan;
             }
 
-            // Ana form bir sonraki adımda eklenecek; şimdilik giriş yapanın adı gösterilir.
-            Application.Run(new DevExpress.XtraEditors.XtraForm
-            {
-                Text = $"Banka Yönetim Sistemi - {personel.AdSoyad}",
-                Width = 1280, Height = 800, StartPosition = FormStartPosition.CenterScreen
-            });
-            return;
+            using var anaForm = new AnaForm(baglam, personel);
+            Application.Run(anaForm);
+            if (!anaForm.OturumKapatildi)
+                return;
         }
     }
 
