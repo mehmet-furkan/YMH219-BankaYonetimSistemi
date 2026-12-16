@@ -42,10 +42,19 @@ public partial class AnaForm : RibbonForm
         DurumCubugunuDoldur();
     }
 
+    /// <summary>Açılışta Panel'den sonra açılacak ekranın adı (yalnızca Debug "--ekran" argümanı için).</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public string? AcilisEkrani { get; set; }
+
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
         EkranAc(acePanel);
+
+        var ogeler = new[] { aceMusteriler, aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceSupheliIslemler };
+        var istenen = ogeler.FirstOrDefault(o => Equals(o.Tag, AcilisEkrani));
+        if (istenen is not null)
+            EkranAc(istenen);
     }
 
     /// <summary>Yönetim menüsü (personel ve şube ekranları) yalnızca Admin rolüne görünür.</summary>

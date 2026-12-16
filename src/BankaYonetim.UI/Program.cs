@@ -43,7 +43,8 @@ static class Program
                 personel = giris.GirisYapan;
             }
 
-            using var anaForm = new AnaForm(baglam, personel);
+            using var anaForm = new AnaForm(baglam, personel) { AcilisEkrani = KomutSatirindanEkran(args) };
+            args = []; // açılış ekranı yalnızca ilk açılışta kullanılır
             Application.Run(anaForm);
             if (!anaForm.OturumKapatildi)
                 return;
@@ -61,6 +62,17 @@ static class Program
         int i = Array.IndexOf(args, "--giris");
         if (i >= 0 && i + 2 < args.Length)
             return kimlik.GirisYap(args[i + 1], args[i + 2]);
+#endif
+        return null;
+    }
+
+    /// <summary>Yalnızca Debug derlemede: "--ekran Müşteriler" ile açılışta o ekran da açılır (ekran görüntüsü için).</summary>
+    private static string? KomutSatirindanEkran(string[] args)
+    {
+#if DEBUG
+        int i = Array.IndexOf(args, "--ekran");
+        if (i >= 0 && i + 1 < args.Length)
+            return args[i + 1];
 #endif
         return null;
     }
