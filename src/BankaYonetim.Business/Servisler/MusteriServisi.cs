@@ -1,5 +1,7 @@
 using System.Globalization;
+using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Data;
+using BankaYonetim.Entities;
 using BankaYonetim.Data.Depolar;
 using BankaYonetim.Entities.Dogrulama;
 using BankaYonetim.Entities.Hatalar;
@@ -58,6 +60,56 @@ public class MusteriServisi : IMusteriServisi
             .Where(m => AranacakMetinler(m).Any(alan => alan.ToLower(Tr).Contains(aranan)))
             .OrderBy(m => m.MusteriNo)
             .ToList();
+    }
+
+    public IReadOnlyList<MusteriSatiri> Listele(string? metin, MusteriTuruSecimi tur = MusteriTuruSecimi.Tumu, bool pasifleriDeGetir = false)
+    {
+        IEnumerable<Musteri> musteriler = Ara(metin, pasifleriDeGetir);
+        musteriler = tur switch
+        {
+            MusteriTuruSecimi.Bireysel => musteriler.OfType<BireyselMusteri>(),
+            MusteriTuruSecimi.Kurumsal => musteriler.OfType<KurumsalMusteri>(),
+            _ => musteriler
+        };
+        var liste = musteriler.ToList();
+
+        // Şube adları ve hesaplar tek sorguda alınır, sonra müşteriye göre gruplanır.
+        var subeAdlari = _baglam.Subeler.ToDictionary(s => s.Id, s => s.Ad);
+        var idler = liste.Select(m => m.Id).ToList();
+        var hesaplar = _baglam.Hesaplar.Where(h => idler.Contains(h.MusteriId)).ToList()
+            .ToLookup(h => h.MusteriId);
+
+        return liste.Select(m =>
+        {
+            var musteriHesaplari = hesaplar[m.Id].OrderBy(h => h.AcilisTarihi).ToList();
+            return new MusteriSatiri
+            {
+                Id = m.Id,
+                MusteriNo = m.MusteriNo,
+                Tur = m.TurAdi,
+                AdUnvan = m.GorunenAd,
+                KimlikNo = m.KimlikNo,
+                Telefon = m.Telefon,
+                Eposta = m.Eposta,
+                Sube = subeAdlari.GetValueOrDefault(m.SubeId, ""),
+                KayitTarihi = m.KayitTarihi,
+                Aktif = m.Aktif,
+                HesapSayisi = musteriHesaplari.Count(h => h.AktifMi),
+                ToplamTlBakiye = musteriHesaplari
+                    .Where(h => h.AktifMi && h.ParaBirimi == ParaBirimi.TRY)
+                    .Sum(h => h.Bakiye),
+                Hesaplar = musteriHesaplari.Select(h => new HesapSatiri
+                {
+                    Id = h.Id,
+                    Iban = IbanYardimcisi.Bicimle(h.Iban),
+                    Tur = h.TurAdi,
+                    ParaBirimi = h.ParaBirimi.ToString(),
+                    Bakiye = h.Bakiye,
+                    AcilisTarihi = h.AcilisTarihi,
+                    Durum = h.AktifMi ? "Aktif" : "Kapalı"
+                }).ToList()
+            };
+        }).ToList();
     }
 
     public SilmeSonucu Sil(int id)
