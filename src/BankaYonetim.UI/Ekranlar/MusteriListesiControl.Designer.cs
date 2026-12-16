@@ -24,8 +24,16 @@ partial class MusteriListesiControl
         grid = new DevExpress.XtraGrid.GridControl();
         gvMusteriler = new DevExpress.XtraGrid.Views.Grid.GridView();
         gvHesaplar = new DevExpress.XtraGrid.Views.Grid.GridView();
+        pnlAlt = new DevExpress.XtraEditors.PanelControl();
+        btnYeni = new DevExpress.XtraEditors.SimpleButton();
+        btnDuzenle = new DevExpress.XtraEditors.SimpleButton();
+        btnSil = new DevExpress.XtraEditors.SimpleButton();
+        btnAktifeAl = new DevExpress.XtraEditors.SimpleButton();
+        lblIpucu = new DevExpress.XtraEditors.LabelControl();
         ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();
         pnlUst.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)pnlAlt).BeginInit();
+        pnlAlt.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)txtAra.Properties).BeginInit();
         ((System.ComponentModel.ISupportInitialize)rgTur.Properties).BeginInit();
         ((System.ComponentModel.ISupportInitialize)chkPasifler.Properties).BeginInit();
@@ -135,6 +143,8 @@ partial class MusteriListesiControl
         gvMusteriler.Columns["MusteriNo"].Summary.Add(DevExpress.Data.SummaryItemType.Count, "MusteriNo", "{0} müşteri");
         gvMusteriler.Columns["ToplamTlBakiye"].Summary.Add(DevExpress.Data.SummaryItemType.Sum, "ToplamTlBakiye", "Toplam {0:c2}");
         gvMusteriler.RowStyle += gvMusteriler_RowStyle;
+        gvMusteriler.FocusedRowChanged += gvMusteriler_FocusedRowChanged;
+        gvMusteriler.DoubleClick += gvMusteriler_DoubleClick;
         //
         // gvHesaplar (ayrıntı tablosu: müşterinin hesapları)
         //
@@ -156,15 +166,43 @@ partial class MusteriListesiControl
         });
         gvHesaplar.RowStyle += gvHesaplar_RowStyle;
         //
+        // pnlAlt (müşteri işlemleri düğmeleri)
+        //
+        pnlAlt.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        pnlAlt.Controls.Add(btnYeni);
+        pnlAlt.Controls.Add(btnDuzenle);
+        pnlAlt.Controls.Add(btnSil);
+        pnlAlt.Controls.Add(btnAktifeAl);
+        pnlAlt.Controls.Add(lblIpucu);
+        pnlAlt.Dock = DockStyle.Bottom;
+        pnlAlt.Name = "pnlAlt";
+        pnlAlt.Size = new Size(1000, 48);
+        Dugme(btnYeni, "Yeni müşteri", 12, 4);
+        btnYeni.Click += btnYeni_Click;
+        Dugme(btnDuzenle, "Düzenle", 144, 5);
+        btnDuzenle.Click += btnDuzenle_Click;
+        Dugme(btnSil, "Sil / pasife al", 276, 6);
+        btnSil.Click += btnSil_Click;
+        Dugme(btnAktifeAl, "Aktife al", 408, 7);
+        btnAktifeAl.Click += btnAktifeAl_Click;
+        lblIpucu.Appearance.ForeColor = Color.Gray;
+        lblIpucu.Location = new Point(548, 18);
+        lblIpucu.Name = "lblIpucu";
+        lblIpucu.Text = "İpucu: satıra çift tıklayınca düzenleme penceresi açılır.";
+        //
         // MusteriListesiControl
         //
         Controls.Add(grid);
         Controls.Add(pnlUst);
+        Controls.Add(pnlAlt);
         Name = "MusteriListesiControl";
         Size = new Size(1000, 600);
         ((System.ComponentModel.ISupportInitialize)pnlUst).EndInit();
         pnlUst.ResumeLayout(false);
         pnlUst.PerformLayout();
+        ((System.ComponentModel.ISupportInitialize)pnlAlt).EndInit();
+        pnlAlt.ResumeLayout(false);
+        pnlAlt.PerformLayout();
         ((System.ComponentModel.ISupportInitialize)txtAra.Properties).EndInit();
         ((System.ComponentModel.ISupportInitialize)rgTur.Properties).EndInit();
         ((System.ComponentModel.ISupportInitialize)chkPasifler.Properties).EndInit();
@@ -172,6 +210,14 @@ partial class MusteriListesiControl
         ((System.ComponentModel.ISupportInitialize)gvMusteriler).EndInit();
         ((System.ComponentModel.ISupportInitialize)gvHesaplar).EndInit();
         ResumeLayout(false);
+    }
+
+    private static void Dugme(DevExpress.XtraEditors.SimpleButton dugme, string metin, int x, int sira)
+    {
+        dugme.Location = new Point(x, 9);
+        dugme.Size = new Size(124, 30);
+        dugme.TabIndex = sira;
+        dugme.Text = metin;
     }
 
     private static GridColumn Sutun(string alan, string baslik, int genislik) => new()
@@ -206,4 +252,10 @@ partial class MusteriListesiControl
     private DevExpress.XtraGrid.GridControl grid = null!;
     private DevExpress.XtraGrid.Views.Grid.GridView gvMusteriler = null!;
     private DevExpress.XtraGrid.Views.Grid.GridView gvHesaplar = null!;
+    private DevExpress.XtraEditors.PanelControl pnlAlt = null!;
+    private DevExpress.XtraEditors.SimpleButton btnYeni = null!;
+    private DevExpress.XtraEditors.SimpleButton btnDuzenle = null!;
+    private DevExpress.XtraEditors.SimpleButton btnSil = null!;
+    private DevExpress.XtraEditors.SimpleButton btnAktifeAl = null!;
+    private DevExpress.XtraEditors.LabelControl lblIpucu = null!;
 }
