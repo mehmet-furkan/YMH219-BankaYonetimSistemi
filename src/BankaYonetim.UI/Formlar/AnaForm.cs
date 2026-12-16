@@ -1,5 +1,7 @@
+using BankaYonetim.Business.Servisler;
 using BankaYonetim.Data;
 using BankaYonetim.Entities;
+using BankaYonetim.UI.Ekranlar;
 using BankaYonetim.UI.Ortak;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Navigation;
@@ -86,6 +88,7 @@ public partial class AnaForm : RibbonForm
     /// <summary>Anahtara karşılık gelen ekranı oluşturur. Ekranlar yazıldıkça buraya eklenecek.</summary>
     private Control EkranOlustur(string anahtar) => anahtar switch
     {
+        "Müşteriler" => new MusteriListesiControl(new MusteriServisi(_baglam)),
         _ => new HazirlaniyorControl(anahtar)
     };
 
