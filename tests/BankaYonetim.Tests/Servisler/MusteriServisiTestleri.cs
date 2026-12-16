@@ -112,6 +112,41 @@ public class MusteriServisiTestleri : ServisTestTabani
     }
 
     [Fact]
+    public void Guncelle_GecersizDegerde_EskiHalineDoner()
+    {
+        var m = (BireyselMusteri)_servis.Ekle(YeniBireysel());
+        m.Telefon = "123";
+        Assert.Throws<GecersizGirdiException>(() => _servis.Guncelle(m));
+
+        // Bağlam uygulama boyunca ortak; hatalı değer bellekte kalırsa başka bir kayıtla birlikte yazılırdı.
+        Assert.Equal("05320000000", m.Telefon);
+        Baglam.SaveChanges();
+        using var taze = Vt.YeniBaglam();
+        Assert.Equal("05320000000", taze.Musteriler.Single().Telefon);
+    }
+
+    [Fact]
+    public void PasifMusteri_AktifeAlinir()
+    {
+        var m = _servis.Ekle(YeniBireysel());
+        m.Aktif = false;
+        Baglam.SaveChanges();
+
+        _servis.AktifeAl(m.Id);
+        Assert.True(_servis.Bul(m.Id)!.Aktif);
+        Assert.Single(_servis.Ara(null));
+    }
+
+    [Fact]
+    public void Subeler_AdaGoreSiraliGelir()
+    {
+        Baglam.Subeler.Add(new BankaYonetim.Entities.Sube { Ad = "Kadıköy", Il = "İstanbul" });
+        Baglam.SaveChanges();
+
+        Assert.Equal(new[] { "Kadıköy", "Merkez" }, _servis.Subeler().Select(s => s.Ad));
+    }
+
+    [Fact]
     public void Sonuc_BankaHatasiniMesajaCevirir()
     {
         var m = YeniBireysel();

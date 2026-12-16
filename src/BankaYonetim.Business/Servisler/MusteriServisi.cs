@@ -40,11 +40,34 @@ public class MusteriServisi : IMusteriServisi
     {
         if (musteri.Id == 0)
             throw new GecersizGirdiException("Güncellenecek müşteri kayıtlı değil.");
-        Dogrula(musteri);
-        if (_baglam.Entry(musteri).State == EntityState.Detached)
+        var kayit = _baglam.Entry(musteri);
+        try
+        {
+            Dogrula(musteri);
+        }
+        catch (BankaException) when (kayit.State != EntityState.Detached)
+        {
+            // Bağlam uygulama boyunca ortak kullanılıyor: hatalı değerler bellekte kalırsa
+            // sonraki herhangi bir kayıtla birlikte veritabanına yazılırdı. Bu yüzden geri alıyoruz.
+            kayit.CurrentValues.SetValues(kayit.OriginalValues);
+            kayit.State = EntityState.Unchanged;
+            throw;
+        }
+
+        if (kayit.State == EntityState.Detached)
             _depo.Guncelle(musteri);
         _depo.Kaydet();
     }
+
+    public void AktifeAl(int id)
+    {
+        var musteri = _depo.Bul(id) ?? throw new GecersizGirdiException("Müşteri bulunamadı.");
+        musteri.Aktif = true;
+        _depo.Kaydet();
+    }
+
+    public IReadOnlyList<Sube> Subeler() =>
+        _baglam.Subeler.ToList().OrderBy(s => s.Ad, StringComparer.Create(Tr, false)).ToList();
 
     public Musteri? Bul(int id) => _depo.Bul(id);
 
