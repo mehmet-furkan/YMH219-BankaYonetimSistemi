@@ -1,4 +1,7 @@
+using System.Globalization;
+using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Data;
+using BankaYonetim.Entities.Dogrulama;
 using BankaYonetim.Entities;
 using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.Entities.Hesaplar;
@@ -8,6 +11,8 @@ namespace BankaYonetim.Business.Servisler;
 
 public class IslemServisi : IIslemServisi
 {
+    private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+
     private readonly BankaDbContext _baglam;
     private readonly Func<DateTime> _saat;
 
@@ -78,6 +83,92 @@ public class IslemServisi : IIslemServisi
         _baglam.Islemler.Where(i => i.HesapId == hesapId)
             .OrderByDescending(i => i.Tarih).ThenByDescending(i => i.Id)
             .ToList();
+
+    public IReadOnlyList<IslemSatiri> Listele(IslemSuzgeci suzgec)
+    {
+        IQueryable<Islem> sorgu = _baglam.Islemler
+            .Include(i => i.Hesap!).ThenInclude(h => h.Musteri)
+            .Include(i => i.KarsiHesap)
+            .Include(i => i.Personel);
+
+        // Tarih ve tür süzgeçleri veritabanında uygulanır.
+        if (suzgec.Baslangic is DateTime bas)
+            sorgu = sorgu.Where(i => i.Tarih >= bas.Date);
+        if (suzgec.Bitis is DateTime bit)
+        {
+            var ertesiGun = bit.Date.AddDays(1); // bitiş günü de dahil
+            sorgu = sorgu.Where(i => i.Tarih < ertesiGun);
+        }
+        if (suzgec.Tur is IslemTuru tur)
+            sorgu = sorgu.Where(i => i.Tur == tur);
+
+        // SQLite decimal'i metin olarak sakladığı için tutar süzgeci ve Türkçe harf duyarlı arama bellekte yapılır.
+        IEnumerable<Islem> islemler = sorgu.ToList();
+        if (suzgec.EnAzTutar is decimal enAz)
+            islemler = islemler.Where(i => i.Tutar >= enAz);
+        if (suzgec.EnCokTutar is decimal enCok)
+            islemler = islemler.Where(i => i.Tutar <= enCok);
+        if (!string.IsNullOrWhiteSpace(suzgec.Metin))
+        {
+            string aranan = suzgec.Metin.Trim().ToLower(Tr);
+            string ibanAranan = aranan.Replace(" ", "");
+            islemler = islemler.Where(i =>
+                i.Hesap!.Iban.ToLower(Tr).Contains(ibanAranan) ||
+                (i.KarsiHesap?.Iban.ToLower(Tr).Contains(ibanAranan) ?? false) ||
+                (i.Hesap.Musteri?.MusteriNo.ToLower(Tr).Contains(aranan) ?? false) ||
+                (i.Hesap.Musteri?.GorunenAd.ToLower(Tr).Contains(aranan) ?? false) ||
+                i.Aciklama.ToLower(Tr).Contains(aranan));
+        }
+
+        return islemler
+            .OrderByDescending(i => i.Tarih).ThenByDescending(i => i.Id)
+            .Take(suzgec.EnFazlaSatir)
+            .Select(i => new IslemSatiri
+            {
+                Id = i.Id,
+                Tarih = i.Tarih,
+                Iban = IbanYardimcisi.Bicimle(i.Hesap!.Iban),
+                MusteriNo = i.Hesap.Musteri?.MusteriNo ?? "",
+                MusteriAdi = i.Hesap.Musteri?.GorunenAd ?? "",
+                Tur = TurAdi(i.Tur),
+                Giris = i.GirisMi,
+                Tutar = i.Tutar,
+                ParaBirimi = i.Hesap.ParaBirimi.ToString(),
+                KarsiIban = i.KarsiHesap is null ? "" : IbanYardimcisi.Bicimle(i.KarsiHesap.Iban),
+                Aciklama = i.Aciklama,
+                Personel = i.Personel?.AdSoyad ?? "",
+                RiskPuani = i.RiskPuani
+            })
+            .ToList();
+    }
+
+    public HesapOnizleme? HesapOnizle(string? iban)
+    {
+        if (!IbanYardimcisi.GecerliMi(iban))
+            return null;
+        string temiz = iban!.Replace(" ", "").ToUpperInvariant();
+        var hesap = _baglam.Hesaplar.Include(h => h.Musteri).FirstOrDefault(h => h.Iban == temiz);
+        if (hesap is null)
+            return null;
+        return new HesapOnizleme(IbanYardimcisi.Bicimle(hesap.Iban), AdiMaskele(hesap.Musteri?.GorunenAd ?? ""),
+            hesap.TurAdi, hesap.ParaBirimi, hesap.AktifMi, hesap.Bakiye);
+    }
+
+    /// <summary>İşlem türünün ekranda görünen Türkçe adı.</summary>
+    public static string TurAdi(IslemTuru tur) => tur switch
+    {
+        IslemTuru.Yatirma => "Para yatırma",
+        IslemTuru.Cekme => "Para çekme",
+        IslemTuru.GidenHavale => "Giden havale",
+        IslemTuru.GelenHavale => "Gelen havale",
+        IslemTuru.Faiz => "Faiz",
+        _ => tur.ToString()
+    };
+
+    /// <summary>Her kelimenin ilk iki harfi kalır, gerisi yıldız olur: "Deniz Yılmaz" → "De*** Yı****".</summary>
+    public static string AdiMaskele(string ad) =>
+        string.Join(' ', ad.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(k => k.Length <= 2 ? k : k[..2] + new string('*', k.Length - 2)));
 
     /// <summary>
     /// Vadesiz hesapta bugün yapılan çekme + giden havale toplamı ile yeni tutar günlük limiti aşamaz.

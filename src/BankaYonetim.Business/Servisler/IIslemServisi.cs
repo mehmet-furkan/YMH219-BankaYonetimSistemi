@@ -1,3 +1,4 @@
+using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Entities;
 
 namespace BankaYonetim.Business.Servisler;
@@ -17,4 +18,13 @@ public interface IIslemServisi
 
     /// <summary>Hesabın işlem dökümü, yeniden eskiye.</summary>
     IReadOnlyList<Islem> HesapDokumu(int hesapId);
+
+    /// <summary>İşlem geçmişi ekranı: süzgece uyan işlemler, yeniden eskiye.</summary>
+    IReadOnlyList<IslemSatiri> Listele(IslemSuzgeci suzgec);
+
+    /// <summary>
+    /// IBAN'a ait hesabın kısa bilgisi (sahibinin maskeli adı, türü, para birimi, bakiyesi).
+    /// IBAN geçersizse ya da böyle bir hesap yoksa null döner.
+    /// </summary>
+    HesapOnizleme? HesapOnizle(string? iban);
 }
