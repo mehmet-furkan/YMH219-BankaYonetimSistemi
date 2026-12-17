@@ -99,6 +99,7 @@ public partial class AnaForm : RibbonForm
     {
         "Müşteriler" => new MusteriListesiControl(new MusteriServisi(_baglam), _personel.SubeId),
         "Hesaplar" => new HesapListesiControl(new HesapServisi(_baglam), new MusteriServisi(_baglam), _personel),
+        "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam), _personel),
         _ => new HazirlaniyorControl(anahtar)
     };
 

@@ -18,4 +18,12 @@ public class IcerikFormu : XtraForm
         icerik.Dock = DockStyle.Fill;
         Controls.Add(icerik);
     }
+
+    /// <summary>Sekmeye dönülünce içerik tazelenebiliyorsa tazelenir (ör. başka sekmede açılan hesap listeye gelsin).</summary>
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        if (Controls.Count > 0 && Controls[0] is IYenilenebilir yenilenebilir)
+            yenilenebilir.Yenile();
+    }
 }
