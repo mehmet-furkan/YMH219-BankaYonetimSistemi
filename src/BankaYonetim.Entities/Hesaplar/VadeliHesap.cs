@@ -17,8 +17,17 @@ public class VadeliHesap : Hesap
     public override decimal FaizHesapla(DateTime tarih)
     {
         var bitis = tarih < VadeBitis ? tarih : VadeBitis;
-        var gun = Math.Max(0, (bitis.Date - AcilisTarihi.Date).Days);
-        return decimal.Round(Bakiye * FaizOrani * gun / 365m, 2, MidpointRounding.AwayFromZero);
+        return BasitFaiz(Bakiye, FaizOrani, AcilisTarihi, bitis);
+    }
+
+    /// <summary>
+    /// Basit faiz: anapara × yıllık oran × gün / 365, kuruşa yuvarlanır.
+    /// Hesap açılmadan önce "vade sonunda ne kadar faiz alırım?" önizlemesi için de kullanılır.
+    /// </summary>
+    public static decimal BasitFaiz(decimal anapara, decimal yillikOran, DateTime baslangic, DateTime bitis)
+    {
+        var gun = Math.Max(0, (bitis.Date - baslangic.Date).Days);
+        return decimal.Round(anapara * yillikOran * gun / 365m, 2, MidpointRounding.AwayFromZero);
     }
 
     protected override BankaException? CekimEngeli(decimal tutar, DateTime tarih) =>

@@ -1,3 +1,4 @@
+using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Entities;
 using BankaYonetim.Entities.Hesaplar;
 
@@ -18,4 +19,13 @@ public interface IHesapServisi
     Hesap? IbanIleBul(string iban);
 
     IReadOnlyList<Hesap> MusteriHesaplari(int musteriId);
+
+    /// <summary>
+    /// Hesaplar ekranının satırları. Arama metni IBAN (boşluklu ya da boşluksuz), müşteri no ya da
+    /// müşteri adında aranır. Kapalı hesaplar istenmedikçe gelmez.
+    /// </summary>
+    IReadOnlyList<HesapListesiSatiri> Listele(string? metin, HesapTuruSecimi tur = HesapTuruSecimi.Tumu, bool kapalilariDeGetir = false);
+
+    /// <summary>Hesap açma formundaki önizleme: bugünden vade bitişine kadar işleyecek basit faiz.</summary>
+    decimal VadeSonuFaizi(decimal anapara, decimal faizOrani, DateTime vadeBitis);
 }

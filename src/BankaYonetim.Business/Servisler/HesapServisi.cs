@@ -1,8 +1,11 @@
+using System.Globalization;
+using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Data;
 using BankaYonetim.Entities;
 using BankaYonetim.Entities.Dogrulama;
 using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.Entities.Hesaplar;
+using Microsoft.EntityFrameworkCore;
 
 namespace BankaYonetim.Business.Servisler;
 
@@ -10,6 +13,8 @@ public class HesapServisi : IHesapServisi
 {
     /// <summary>Projedeki hayali bankanın 5 haneli banka kodu (IBAN'ın 5-9. haneleri).</summary>
     public const string BankaKodu = "00999";
+
+    private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
 
     private readonly BankaDbContext _baglam;
     private readonly Func<DateTime> _saat;
@@ -57,6 +62,58 @@ public class HesapServisi : IHesapServisi
 
     public IReadOnlyList<Hesap> MusteriHesaplari(int musteriId) =>
         _baglam.Hesaplar.Where(h => h.MusteriId == musteriId).OrderBy(h => h.Id).ToList();
+
+    public IReadOnlyList<HesapListesiSatiri> Listele(string? metin, HesapTuruSecimi tur = HesapTuruSecimi.Tumu, bool kapalilariDeGetir = false)
+    {
+        IQueryable<Hesap> sorgu = _baglam.Hesaplar.Include(h => h.Musteri);
+        if (!kapalilariDeGetir)
+            sorgu = sorgu.Where(h => h.Durum == HesapDurumu.Aktif);
+        // TPH: OfType sorgusu veritabanında "Tip" sütununa göre süzülür.
+        sorgu = tur switch
+        {
+            HesapTuruSecimi.Vadesiz => sorgu.OfType<VadesizHesap>(),
+            HesapTuruSecimi.Vadeli => sorgu.OfType<VadeliHesap>(),
+            HesapTuruSecimi.Doviz => sorgu.OfType<DovizHesap>(),
+            _ => sorgu
+        };
+
+        // Hesap sayısı küçük; Türkçe harf duyarlı arama (İ/ı) için belleğe alıp süzüyoruz.
+        IEnumerable<Hesap> hesaplar = sorgu.ToList();
+        if (!string.IsNullOrWhiteSpace(metin))
+        {
+            string aranan = metin.Trim().ToLower(Tr);
+            string ibanAranan = aranan.Replace(" ", "");
+            hesaplar = hesaplar.Where(h =>
+                h.Iban.ToLower(Tr).Contains(ibanAranan) ||
+                (h.Musteri?.MusteriNo.ToLower(Tr).Contains(aranan) ?? false) ||
+                (h.Musteri?.GorunenAd.ToLower(Tr).Contains(aranan) ?? false));
+        }
+
+        var simdi = _saat();
+        return hesaplar
+            .OrderBy(h => h.Musteri?.MusteriNo).ThenBy(h => h.AcilisTarihi)
+            .Select(h => new HesapListesiSatiri
+            {
+                Id = h.Id,
+                Iban = IbanYardimcisi.Bicimle(h.Iban),
+                MusteriId = h.MusteriId,
+                MusteriNo = h.Musteri?.MusteriNo ?? "",
+                MusteriAdi = h.Musteri?.GorunenAd ?? "",
+                Tur = h.TurAdi,
+                ParaBirimi = h.ParaBirimi.ToString(),
+                Bakiye = h.Bakiye,
+                AcilisTarihi = h.AcilisTarihi,
+                Aktif = h.AktifMi,
+                VadeBitis = (h as VadeliHesap)?.VadeBitis,
+                FaizYuzdesi = (h as VadeliHesap)?.FaizOrani * 100m,
+                IslemisFaiz = (h as VadeliHesap)?.FaizHesapla(simdi),
+                GunlukLimit = (h as VadesizHesap)?.GunlukLimit
+            })
+            .ToList();
+    }
+
+    public decimal VadeSonuFaizi(decimal anapara, decimal faizOrani, DateTime vadeBitis) =>
+        anapara <= 0 || faizOrani <= 0 ? 0m : VadeliHesap.BasitFaiz(anapara, faizOrani, _saat(), vadeBitis);
 
     /// <summary>Bütün hesap türleri için ortak açılış adımları (generic: T hangi hesap türüyse o döner).</summary>
     private T Ac<T>(T hesap, int musteriId, Personel personel, decimal ilkYatirma) where T : Hesap
