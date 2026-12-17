@@ -97,6 +97,7 @@ public partial class AnaForm : RibbonForm
     /// <summary>Anahtara karşılık gelen ekranı oluşturur. Ekranlar yazıldıkça buraya eklenecek.</summary>
     private Control EkranOlustur(string anahtar) => anahtar switch
     {
+        "Panel" => new PanelEkraniControl(new PanelServisi(_baglam), new IslemServisi(_baglam)),
         "Müşteriler" => new MusteriListesiControl(new MusteriServisi(_baglam), _personel.SubeId),
         "Hesaplar" => new HesapListesiControl(new HesapServisi(_baglam), new MusteriServisi(_baglam), _personel),
         "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam), _personel),
