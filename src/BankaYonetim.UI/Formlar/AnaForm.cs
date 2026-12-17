@@ -98,6 +98,7 @@ public partial class AnaForm : RibbonForm
     private Control EkranOlustur(string anahtar) => anahtar switch
     {
         "Müşteriler" => new MusteriListesiControl(new MusteriServisi(_baglam), _personel.SubeId),
+        "Hesaplar" => new HesapListesiControl(new HesapServisi(_baglam), new MusteriServisi(_baglam), _personel),
         _ => new HazirlaniyorControl(anahtar)
     };
 
