@@ -101,6 +101,7 @@ public partial class AnaForm : RibbonForm
         "Hesaplar" => new HesapListesiControl(new HesapServisi(_baglam), new MusteriServisi(_baglam), _personel),
         "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam), _personel),
         "Havale" => new HavaleControl(new HesapServisi(_baglam), new IslemServisi(_baglam), _personel),
+        "İşlem Geçmişi" => new IslemGecmisiControl(new IslemServisi(_baglam)),
         _ => new HazirlaniyorControl(anahtar)
     };
 
