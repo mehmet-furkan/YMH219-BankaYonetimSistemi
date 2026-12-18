@@ -17,6 +17,7 @@ public class IcerikFormu : XtraForm
         Text = baslik;
         icerik.Dock = DockStyle.Fill;
         Controls.Add(icerik);
+        ExcelMenusu.Ekle(icerik, baslik);
     }
 
     /// <summary>Sekmeye dönülünce içerik tazelenebiliyorsa tazelenir (ör. başka sekmede açılan hesap listeye gelsin).</summary>
