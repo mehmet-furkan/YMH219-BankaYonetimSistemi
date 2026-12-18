@@ -85,7 +85,7 @@ Bu konuyu sınıfta 3 kişi seçti. Bizi diğerlerinden ayıracak üç şey var:
 | İşlemler | Para yatırma, çekme ve hesaplar arası havale formları. İşlem geçmişi tablosunda tarih aralığı, tür ve tutar filtreleri var. |
 | Şüpheli işlemler | Yapay zekânın işaretlediği işlemler, risk puanına göre sıralı. Puanın nedenleri gösterilir. Personel işlemi "incelendi / temiz" ya da "incelendi / şüpheli" olarak işaretler. |
 | Hesap dökümü | Seçilen tarih aralığı için DevExpress raporu. PDF olarak ve Excel olarak dışa aktarılabilir. |
-| Personel ve şubeler | Yalnızca Admin görür. Personel ve şube ekleme, düzenleme, pasife alma. |
+| Personel ve şubeler | Yalnızca Admin görür. Personel ve şube ekleme, düzenleme. Personel silinmez, pasife alınır; şube yalnızca boşsa silinebilir. |
 
 **Roller:**
 - **Admin:** her şeyi görür.
@@ -161,7 +161,7 @@ ML.NET uygulamanın içinde çalışıyor, internet gerektirmiyor.
 - Şüpheli işlemler tabloda kırmızı satır olarak görünür.
 - Şüpheli işlemler ekranında puanın en çok hangi özellikten geldiği basit bir açıklamayla gösterilir. Örnek: "Tutar müşteri ortalamasının 12 katı".
 - Model dosyası repoda yoksa uygulama ilk açılışta modeli eğitip kaydeder.
-- Admin "Modeli yeniden eğit" düğmesine basabilir.
+- Admin "Modeli yeniden eğit" düğmesine basabilir. Personelin "temiz / şüpheli" kararları bu eğitimde doğru cevap olarak kullanılır.
 
 ## 9. Örnek veri
 
