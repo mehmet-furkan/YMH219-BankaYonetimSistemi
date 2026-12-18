@@ -2,23 +2,96 @@
 
 YMH219 Nesne Tabanlı Programlama dersi dönem projesi. Bir banka şubesinde çalışan personelin kullandığı masaüstü uygulaması.
 
-> Proje geliştirme aşamasında. Tasarım: [docs/tasarim.md](docs/tasarim.md)
+Personel müşteri kaydeder, hesap açar, para yatırıp çeker, havale yapar ve hesap dökümü alır. Yapay zekâ her işleme bir risk puanı verir ve olağan dışı olanları işaretler. Yönetici ayrıca personeli ve şubeleri yönetir.
+
+![Panel ekranı](docs/ekranlar/02-panel.png)
+
+Tasarım belgesi: [docs/tasarim.md](docs/tasarim.md)
+
+## Özellikler
+- **Müşteriler:** bireysel ve kurumsal müşteri ekleme, düzenleme, silme ya da pasife alma; TCKN, e-posta ve telefon doğrulaması.
+- **Hesaplar:** vadesiz, vadeli ve döviz hesabı; IBAN otomatik üretilir, vade sonu faizi önceden gösterilir.
+- **Para işlemleri:** yatırma, çekme ve havale. Havale tek veritabanı işlemiyle yapılır: ya iki hesap birden güncellenir ya hiçbiri.
+- **İşlem geçmişi:** tarih, tür, tutar ve metne göre süzme.
+- **Panel:** özet kartlar, 30 günlük para akışı grafiği, şubelere göre mevduat.
+- **Şüpheli işlemler:** risk puanı ve nedenleri, inceleme kararı, modeli yeniden eğitme.
+- **Hesap dökümü:** önizleme, PDF ve Excel çıktısı. Tablolar sağ tıkla Excel'e aktarılır.
+- **Roller:** personel ve şube ekranlarını yalnızca yönetici görür. Günlük limiti aşan çekme ve havaleyi de yalnızca yönetici yapabilir.
+
+## Ekran görüntüleri
+Görüntülerdeki bütün kişi, kimlik ve hesap bilgileri uydurmadır.
+
+| | |
+|---|---|
+| **Giriş**<br>![Giriş](docs/ekranlar/01-giris.png) | **Müşteriler**<br>![Müşteriler](docs/ekranlar/03-musteriler.png) |
+| **Müşteri formu**<br>![Müşteri formu](docs/ekranlar/04-musteri-formu.png) | **Hesaplar**<br>![Hesaplar](docs/ekranlar/05-hesaplar.png) |
+| **Hesap açma**<br>![Hesap açma](docs/ekranlar/06-hesap-ac.png) | **Para yatır / çek**<br>![Para yatır / çek](docs/ekranlar/07-para-yatir-cek.png) |
+| **Havale**<br>![Havale](docs/ekranlar/08-havale.png) | **İşlem geçmişi**<br>![İşlem geçmişi](docs/ekranlar/09-islem-gecmisi.png) |
+| **Hesap dökümü**<br>![Hesap dökümü](docs/ekranlar/10-hesap-dokumu.png) | **Şüpheli işlemler**<br>![Şüpheli işlemler](docs/ekranlar/11-supheli-islemler.png) |
+| **Şüpheli işlem uyarısı**<br>![Şüpheli işlem uyarısı](docs/ekranlar/12-supheli-uyari.png) | **Personel (yönetici)**<br>![Personel](docs/ekranlar/13-personel.png) |
+| **Şubeler (yönetici)**<br>![Şubeler](docs/ekranlar/14-subeler.png) | |
+
+## Kurulum ve çalıştırma
+Gerekenler: Windows 10/11 (64 bit), .NET 10 SDK, Visual Studio 2026 ve DevExpress WinForms 26.1.5. DevExpress paketleri nuget.org'da değildir; DevExpress kurulumu bunları bilgisayara yerel NuGet kaynağı olarak ekler.
+
+```powershell
+git clone https://github.com/mehmet-furkan/YMH219-BankaYonetimSistemi.git
+cd YMH219-BankaYonetimSistemi
+dotnet run --project src/BankaYonetim.UI
+```
+
+Testler için: `dotnet test`
+
+İlk açılışta veritabanı oluşturulur, örnek veri yüklenir ve yapay zekâ modeli eğitilir; bu yüzden ilk açılış birkaç saniye uzun sürer. Veriler `%LOCALAPPDATA%\BankaYonetim` klasöründe durur. Uygulama kapalıyken bu klasör silinirse örnek veri baştan yüklenir.
+
+DevExpress deneme sürümüyle geliştirildiği için açılışta ve çıktılarda deneme uyarısı görünebilir.
+
+### Demo kullanıcıları
+**Yalnızca demo içindir**; gerçek bir hesaba ya da kişiye ait değildir.
+
+| Rol | Kullanıcı adı | Parola |
+|---|---|---|
+| Yönetici | `admin` | `Admin2026` |
+| Gişe | `gise1` … `gise5` | `Gise2026` |
+
+### Kurulum dosyası (setup .exe) üretme
+Inno Setup 6 kuruluyken:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File kurulum/paketle.ps1
+```
+
+Çıktı `artifacts/kurulum` klasörüne yazılır. Hazır kurulum dosyası bu repoda paylaşılmıyor, çünkü DevExpress deneme lisansı bileşenlerin dağıtılmasına izin vermiyor.
 
 ## Teknolojiler
 - C# / .NET 10, Windows Forms
-- DevExpress WinForms bileşenleri
-- SQLite + Entity Framework Core
-- ML.NET (şüpheli işlem tespiti)
+- DevExpress WinForms ve XtraReports 26.1.5
+- SQLite + Entity Framework Core 10
+- ML.NET (FastTree ile şüpheli işlem tespiti)
 - xUnit (birim testleri)
+- Inno Setup 6 (kurulum dosyası)
 
 ## Proje yapısı
 ```
 src/BankaYonetim.Entities   → varlık sınıfları, alan kuralları, doğrulama
-src/BankaYonetim.Data       → DbContext, repository, migration'lar
+src/BankaYonetim.Data       → DbContext, repository, migration'lar, örnek veri
 src/BankaYonetim.Business   → servisler ve yapay zekâ
 src/BankaYonetim.UI         → WinForms + DevExpress arayüzü
 tests/BankaYonetim.Tests    → birim testleri
+kurulum                     → Inno Setup betiği ve paketleme betiği
+docs                        → tasarım belgesi ve ekran görüntüleri
 ```
+Bağımlılık tek yönlüdür: UI → Business → Data → Entities.
+
+### Nesne tabanlı programlama kavramları nerede?
+| Kavram | Projedeki yeri |
+|---|---|
+| Soyut sınıf ve kalıtım | `Hesap` → `VadesizHesap`, `VadeliHesap`, `DovizHesap`; `Musteri` → `BireyselMusteri`, `KurumsalMusteri` |
+| Çok biçimlilik | `FaizHesapla` ve `CekimEngeli` hesap türüne göre farklı çalışır (ör. vadeli hesaptan vade dolmadan para çekilemez) |
+| Kapsülleme | `Bakiye` dışarıdan değiştirilemez, yalnızca `ParaYatir` ve `ParaCek` ile değişir |
+| Arayüz | `IRepository<T>`, `IMusteriServisi`, `IHesapServisi`, `IIslemServisi`, `IRiskAnalizcisi` |
+| Generic yapı | `Repository<T>`, `Sonuc<T>` |
+| İstisna yönetimi | `BankaException` ve ondan türeyen hatalar (ör. `YetersizBakiyeException`) |
 
 ## Yapay zekâ kullanımı
 Bu projede yapay zekâ iki ayrı şekilde yer alıyor:
