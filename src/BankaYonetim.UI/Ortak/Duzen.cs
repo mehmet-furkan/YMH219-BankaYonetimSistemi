@@ -1,5 +1,6 @@
 #nullable enable
 using DevExpress.XtraEditors;
+using DevExpress.XtraGrid.Columns;
 
 namespace BankaYonetim.UI.Ortak;
 
@@ -28,6 +29,29 @@ public static class Duzen
         kutu.Properties.DisplayFormat.FormatString = "n2";
         kutu.Properties.EditFormat.FormatType = DevExpress.Utils.FormatType.Numeric;
         kutu.Properties.EditFormat.FormatString = "n2";
+    }
+
+    /// <summary>Tablo sütunu; istenirse biçim verilir (ör. sayı için "n2", tarih için "dd.MM.yyyy").</summary>
+    public static GridColumn Sutun(string alan, string baslik, int genislik, string? bicim = null)
+    {
+        var sutun = new GridColumn { FieldName = alan, Caption = baslik, Name = "col" + alan, Visible = true, Width = genislik };
+        if (bicim is not null)
+        {
+            sutun.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Custom;
+            sutun.DisplayFormat.FormatString = bicim;
+        }
+        return sutun;
+    }
+
+    /// <summary>Alt paneldeki düğmelerden biri.</summary>
+    public static void Dugme(PanelControl panel, SimpleButton dugme, string metin, int x, int genislik, EventHandler tiklaninca)
+    {
+        dugme.Location = new Point(x, 9);
+        dugme.Size = new Size(genislik, 30);
+        dugme.Text = metin;
+        dugme.TabIndex = panel.Controls.Count;
+        dugme.Click += tiklaninca;
+        panel.Controls.Add(dugme);
     }
 
     /// <summary>Birden çok satıra yayılan, gri renkli bilgi etiketi.</summary>

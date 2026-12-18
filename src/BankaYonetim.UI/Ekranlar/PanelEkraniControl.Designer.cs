@@ -1,4 +1,5 @@
 #nullable enable
+using BankaYonetim.UI.Ortak;
 using DevExpress.XtraCharts;
 using DevExpress.XtraGrid.Columns;
 
@@ -18,7 +19,7 @@ partial class PanelEkraniControl
     {
         tablo = new TableLayoutPanel();
         kartMusteri = new OzetKarti("Müşteriler", Color.FromArgb(0, 114, 198));
-        kartHesap = new OzetKarti("Hesaplar", Color.FromArgb(104, 33, 122));
+        kartSupheli = new OzetKarti("Şüpheli İşlemler", Color.FromArgb(200, 30, 30));
         kartMevduat = new OzetKarti("TL Mevduat", Color.FromArgb(16, 124, 16));
         kartIslem = new OzetKarti("İşlemler", Color.FromArgb(202, 80, 16));
         akisGrafik = new ChartControl();
@@ -44,7 +45,7 @@ partial class PanelEkraniControl
         tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 58F));
         tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 42F));
         int sutun = 0;
-        foreach (var kart in new[] { kartMusteri, kartHesap, kartMevduat, kartIslem })
+        foreach (var kart in new[] { kartMusteri, kartSupheli, kartMevduat, kartIslem })
         {
             kart.Dock = DockStyle.Fill;
             kart.Margin = new Padding(6);
@@ -118,6 +119,7 @@ partial class PanelEkraniControl
             Sutun("Aciklama", "Açıklama", 150),
             Sutun("Personel", "Personel", 120),
         });
+        gvSon.RowStyle += SupheliSatir.Boya;
         gvSon.RowCellStyle += gvSon_RowCellStyle;
         //
         // PanelEkraniControl
@@ -161,7 +163,7 @@ partial class PanelEkraniControl
 
     private TableLayoutPanel tablo = null!;
     private OzetKarti kartMusteri = null!;
-    private OzetKarti kartHesap = null!;
+    private OzetKarti kartSupheli = null!;
     private OzetKarti kartMevduat = null!;
     private OzetKarti kartIslem = null!;
     private ChartControl akisGrafik = null!;

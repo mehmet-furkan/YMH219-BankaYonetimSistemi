@@ -45,8 +45,8 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
 
     private void KartlariDoldur(PanelOzeti o)
     {
-        kartMusteri.Doldur($"{o.AktifMusteri:n0}", "aktif müşteri");
-        kartHesap.Doldur($"{o.AktifHesap:n0}", "aktif hesap (vadesiz, vadeli, döviz)");
+        kartMusteri.Doldur($"{o.AktifMusteri:n0}", $"aktif müşteri, {o.AktifHesap:n0} aktif hesap");
+        kartSupheli.Doldur($"{o.BekleyenSupheli:n0}", "inceleme bekliyor (yapay zekâ)");
         kartMevduat.Doldur($"{o.TlMevduat:c0}", "TL hesaplardaki toplam (döviz hariç)");
         kartIslem.Doldur($"{o.Son30GunIslem:n0}", $"son 30 günde işlem, bugün {o.BugunkuIslem:n0}");
     }

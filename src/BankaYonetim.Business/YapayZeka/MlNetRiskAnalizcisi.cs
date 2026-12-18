@@ -135,7 +135,7 @@ public sealed class MlNetRiskAnalizcisi : IRiskAnalizcisi
             (o.Tutar >= 10_000, $"Tutar yüksek: {o.Tutar.ToString("N0", Tr)}", o with { Tutar = 1_500 }),
             (o.OrtalamaOrani >= 2, $"Tutar müşteri ortalamasının {o.OrtalamaOrani.ToString("0.#", Tr)} katı", o with { OrtalamaOrani = 1 }),
             (o.BakiyeOrani >= 0.3f, $"Bakiyenin %{o.BakiyeOrani * 100:0} kadarı çıkıyor", o with { BakiyeOrani = 0.05f }),
-            (o.Saat is < 8 or >= 19, $"Olağan dışı saat: {TimeSpan.FromHours(o.Saat):hh\\:mm}", o with { Saat = 13 }),
+            (o.Saat is < 8 or >= 19, $"Olağan dışı saat: {TimeSpan.FromMinutes(Math.Round(o.Saat * 60)):hh\\:mm}", o with { Saat = 13 }),
             (o.HaftaSonu == 1, "Hafta sonu yapıldı", o with { HaftaSonu = 0 }),
             (o.Son1SaatCikis >= 1, $"Aynı hesaptan son 1 saatte {o.Son1SaatCikis:0} çıkış daha var", o with { Son1SaatCikis = 0 }),
             (o.Son24SaatCikis > o.Son1SaatCikis, $"Aynı hesaptan son 24 saatte {o.Son24SaatCikis:0} çıkış daha var", o with { Son24SaatCikis = 0 }),

@@ -122,12 +122,14 @@ partial class IslemGecmisiControl
             Sutun("KarsiIban", "Karşı IBAN", 230),
             Sutun("Aciklama", "Açıklama", 150),
             Sutun("Personel", "Personel", 120),
+            Sutun("RiskPuani", "Risk", 50),
         });
         colBirim.GroupIndex = 0; // TRY, USD ve EUR tutarları birbirine karışmasın
         colTarih.Summary.Add(SummaryItemType.Count, "Tarih", "{0} işlem");
         gvIslemler.GroupSummary.Add(new GridGroupSummaryItem(SummaryItemType.Sum, "IsaretliTutar",
             colTutar, "Net: {0:+#,##0.00;-#,##0.00}"));
         gvIslemler.GroupSummary.Add(new GridGroupSummaryItem(SummaryItemType.Count, "Tarih", null, "({0} işlem)"));
+        gvIslemler.RowStyle += SupheliSatir.Boya;
         gvIslemler.RowCellStyle += gvIslemler_RowCellStyle;
         //
         // IslemGecmisiControl

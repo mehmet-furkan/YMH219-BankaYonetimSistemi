@@ -11,7 +11,7 @@ namespace BankaYonetim.UI.Ekranlar;
 /// <summary>
 /// İşlem geçmişi ekranı: bütün hesapların işlemleri tarih, tür, tutar aralığı ve metinle süzülür.
 /// Tablo para birimine göre gruplanır; her grubun altında net akış (giriş − çıkış) görünür.
-/// Girişler yeşil, çıkışlar kırmızı yazılır.
+/// Girişler yeşil, çıkışlar kırmızı yazılır; yapay zekânın şüpheli bulduğu satırların zemini kırmızıdır.
 /// </summary>
 public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
 {

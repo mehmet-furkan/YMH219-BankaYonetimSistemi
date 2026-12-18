@@ -54,7 +54,7 @@ public partial class AnaForm : RibbonForm
         base.OnShown(e);
         EkranAc(acePanel);
 
-        var ogeler = new[] { aceMusteriler, aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceSupheliIslemler };
+        var ogeler = new[] { aceMusteriler, aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceSupheliIslemler, acePersonel, aceSubeler };
         var istenen = ogeler.FirstOrDefault(o => Equals(o.Tag, AcilisEkrani));
         if (istenen is not null)
             EkranAc(istenen);
@@ -106,6 +106,7 @@ public partial class AnaForm : RibbonForm
         "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
         "Havale" => new HavaleControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
         "İşlem Geçmişi" => new IslemGecmisiControl(new IslemServisi(_baglam)),
+        "Şüpheli İşlemler" => new SupheliIslemlerControl(new SupheliIslemServisi(_baglam), _risk, _personel),
         _ => new HazirlaniyorControl(anahtar)
     };
 

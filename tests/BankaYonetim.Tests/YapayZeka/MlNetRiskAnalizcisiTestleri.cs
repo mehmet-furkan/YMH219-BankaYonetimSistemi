@@ -66,6 +66,10 @@ public class MlNetRiskAnalizcisiTestleri(EgitilmisModelOrtami ortam, ITestOutput
         Assert.InRange(sonuc.Puan, Islem.SupheliEsigi, 100);
         Assert.InRange(sonuc.Nedenler.Count, 1, 3);
         Assert.Contains("Olağan dışı saat: 03:00", sonuc.Nedenler);
+
+        // Saat kesirli tutulur; dakika aşağı kesilip 02:04 yazılmamalı.
+        var gece = ortam.Analizci.Analiz(GeceBuyukCekim with { Saat = 2 + 5 / 60f });
+        Assert.Contains("Olağan dışı saat: 02:05", gece.Nedenler);
     }
 
     [Fact]
