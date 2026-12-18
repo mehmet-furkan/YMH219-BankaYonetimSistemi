@@ -35,6 +35,7 @@ partial class AnaForm
         aceParaIslemleri = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceHavale = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceIslemGecmisi = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceDokum = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceGrupYapayZeka = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceSupheliIslemler = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceGrupYonetim = new DevExpress.XtraBars.Navigation.AccordionControlElement();
@@ -125,11 +126,12 @@ partial class AnaForm
         Oge(acePanel, "Panel", "svgimages/business%20objects/bo_kpi_scorecard.svg");
         Grup(aceGrupMusteri, "Müşteri İşlemleri", aceMusteriler);
         Oge(aceMusteriler, "Müşteriler", "svgimages/outlook%20inspired/customers.svg");
-        Grup(aceGrupHesap, "Hesap İşlemleri", aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi);
+        Grup(aceGrupHesap, "Hesap İşlemleri", aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceDokum);
         Oge(aceHesaplar, "Hesaplar", "svgimages/icon%20builder/business_bank.svg");
         Oge(aceParaIslemleri, "Para Yatır / Çek", "svgimages/icon%20builder/business_money.svg");
         Oge(aceHavale, "Havale", "svgimages/icon%20builder/business_creditcard.svg");
         Oge(aceIslemGecmisi, "İşlem Geçmişi", "svgimages/business%20objects/bo_audit_changehistory.svg");
+        Oge(aceDokum, "Hesap Dökümü", "svgimages/business%20objects/bo_report.svg");
         Grup(aceGrupYapayZeka, "Yapay Zekâ", aceSupheliIslemler);
         Oge(aceSupheliIslemler, "Şüpheli İşlemler", "svgimages/icon%20builder/security_warningcircled2.svg");
         Grup(aceGrupYonetim, "Yönetim", acePersonel, aceSubeler);
@@ -205,6 +207,7 @@ partial class AnaForm
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceParaIslemleri = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceHavale = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceIslemGecmisi = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceDokum = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupYapayZeka = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceSupheliIslemler = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupYonetim = null!;

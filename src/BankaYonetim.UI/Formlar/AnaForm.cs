@@ -37,6 +37,7 @@ public partial class AnaForm : RibbonForm
         aceParaIslemleri.Tag = "Para Yatır / Çek";
         aceHavale.Tag = "Havale";
         aceIslemGecmisi.Tag = "İşlem Geçmişi";
+        aceDokum.Tag = "Hesap Dökümü";
         aceSupheliIslemler.Tag = "Şüpheli İşlemler";
         acePersonel.Tag = "Personel";
         aceSubeler.Tag = "Şubeler";
@@ -54,7 +55,7 @@ public partial class AnaForm : RibbonForm
         base.OnShown(e);
         EkranAc(acePanel);
 
-        var ogeler = new[] { aceMusteriler, aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceSupheliIslemler, acePersonel, aceSubeler };
+        var ogeler = new[] { aceMusteriler, aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceDokum, aceSupheliIslemler, acePersonel, aceSubeler };
         var istenen = ogeler.FirstOrDefault(o => Equals(o.Tag, AcilisEkrani));
         if (istenen is not null)
             EkranAc(istenen);
@@ -106,6 +107,7 @@ public partial class AnaForm : RibbonForm
         "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
         "Havale" => new HavaleControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
         "İşlem Geçmişi" => new IslemGecmisiControl(new IslemServisi(_baglam)),
+        "Hesap Dökümü" => new HesapDokumuControl(new HesapServisi(_baglam), new DokumServisi(_baglam)),
         "Şüpheli İşlemler" => new SupheliIslemlerControl(new SupheliIslemServisi(_baglam), _risk, _personel),
         "Personel" => new PersonelControl(
             new PersonelServisi(_baglam, new KimlikServisi(_baglam), _personel), new SubeServisi(_baglam, _personel)),

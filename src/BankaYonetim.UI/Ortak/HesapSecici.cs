@@ -33,11 +33,11 @@ public static class HesapSecici
         });
     }
 
-    /// <summary>Yalnızca aktif hesapları yükler; seçili hesap hâlâ listedeyse seçili kalır.</summary>
-    public static void Doldur(LookUpEdit kutu, IHesapServisi hesaplar)
+    /// <summary>Hesapları yükler (kapalılar yalnızca istenirse); seçili hesap hâlâ listedeyse seçili kalır.</summary>
+    public static void Doldur(LookUpEdit kutu, IHesapServisi hesaplar, bool kapalilarDahil = false)
     {
         object? secili = kutu.EditValue;
-        kutu.Properties.DataSource = hesaplar.Listele(null);
+        kutu.Properties.DataSource = hesaplar.Listele(null, kapalilariDeGetir: kapalilarDahil);
         kutu.EditValue = secili;
     }
 
