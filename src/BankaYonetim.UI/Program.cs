@@ -22,6 +22,7 @@ static class Program
         Thread.CurrentThread.CurrentUICulture = tr;
 
         ApplicationConfiguration.Initialize();
+        HataYakalayici.Baslat();
         TemaAyari.Uygula();
         DevExpress.XtraEditors.Controls.Localizer.Active = new TurkceMetinler();
 
