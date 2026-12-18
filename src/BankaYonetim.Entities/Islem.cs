@@ -4,6 +4,9 @@ namespace BankaYonetim.Entities;
 
 public class Islem : VarlikTabani
 {
+    /// <summary>Risk puanı bu değer ve üstündeyse işlem şüpheli sayılır.</summary>
+    public const int SupheliEsigi = 70;
+
     public IslemTuru Tur { get; set; }
     public decimal Tutar { get; set; }
     public DateTime Tarih { get; set; }
@@ -27,7 +30,7 @@ public class Islem : VarlikTabani
     /// <summary>Yalnızca örnek veride kullanılır: modelin eğitimi için işlemin bilinen etiketi.</summary>
     public bool? EgitimEtiketi { get; set; }
 
-    public bool SupheliMi => RiskPuani >= 70;
+    public bool SupheliMi => RiskPuani >= SupheliEsigi;
 
     /// <summary>Hesabın bakiyesini artıran işlem mi?</summary>
     public bool GirisMi => Tur is IslemTuru.Yatirma or IslemTuru.GelenHavale or IslemTuru.Faiz;
