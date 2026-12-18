@@ -1,5 +1,6 @@
 using System.Globalization;
 using BankaYonetim.Business.Gorunumler;
+using BankaYonetim.Business.YapayZeka;
 using BankaYonetim.Data;
 using BankaYonetim.Entities.Dogrulama;
 using BankaYonetim.Entities;
@@ -15,12 +16,15 @@ public class IslemServisi : IIslemServisi
 
     private readonly BankaDbContext _baglam;
     private readonly Func<DateTime> _saat;
+    private readonly RiskServisi? _risk;
 
     /// <param name="saat">Şimdiki zamanı veren fonksiyon. Testlerde sabit bir tarih verilebilsin diye dışarıdan alınır.</param>
-    public IslemServisi(BankaDbContext baglam, Func<DateTime>? saat = null)
+    /// <param name="risk">Yeni işlemleri puanlayan yapay zekâ servisi. Verilmezse işlemler puansız (0) kaydedilir.</param>
+    public IslemServisi(BankaDbContext baglam, Func<DateTime>? saat = null, RiskServisi? risk = null)
     {
         _baglam = baglam;
         _saat = saat ?? (() => DateTime.Now);
+        _risk = risk;
     }
 
     public Islem ParaYatir(string iban, decimal tutar, string aciklama, Personel personel)
@@ -211,9 +215,9 @@ public class IslemServisi : IIslemServisi
             Aciklama = aciklama ?? "",
             HesapId = hesap.Id,
             KarsiHesapId = karsi?.Id,
-            PersonelId = personel.Id,
-            RiskPuani = 0 // yapay zekâ risk analizi Gün 5'te eklenecek
+            PersonelId = personel.Id
         };
+        _risk?.Puanla(islem, hesap);
         _baglam.Islemler.Add(islem);
         return islem;
     }

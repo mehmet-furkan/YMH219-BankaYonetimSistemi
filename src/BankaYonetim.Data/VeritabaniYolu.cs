@@ -11,5 +11,8 @@ public static class VeritabaniYolu
 
     public static string Varsayilan() => Path.Combine(Klasor, "banka.db");
 
+    /// <summary>Eğitilmiş yapay zekâ modelinin dosyası; veritabanıyla aynı klasörde durur, repoya girmez.</summary>
+    public static string RiskModeli() => Path.Combine(Klasor, "risk-modeli.zip");
+
     public static string BaglantiDizesi(string dosyaYolu) => $"Data Source={dosyaYolu}";
 }

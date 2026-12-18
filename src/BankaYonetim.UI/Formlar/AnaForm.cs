@@ -1,4 +1,5 @@
 using BankaYonetim.Business.Servisler;
+using BankaYonetim.Business.YapayZeka;
 using BankaYonetim.Data;
 using BankaYonetim.Entities;
 using BankaYonetim.UI.Ekranlar;
@@ -17,15 +18,17 @@ public partial class AnaForm : RibbonForm
 {
     private readonly BankaDbContext _baglam;
     private readonly Personel _personel;
+    private readonly RiskServisi _risk;
 
     /// <summary>Kullanıcı "Oturumu kapat"a bastıysa true; Program giriş ekranını yeniden açar.</summary>
     public bool OturumKapatildi { get; private set; }
 
-    public AnaForm(BankaDbContext baglam, Personel personel)
+    public AnaForm(BankaDbContext baglam, Personel personel, RiskServisi risk)
     {
         InitializeComponent();
         _baglam = baglam;
         _personel = personel;
+        _risk = risk;
 
         // Menü öğelerine hangi ekranı açacaklarını Tag üzerinden bağlıyoruz.
         acePanel.Tag = "Panel";
@@ -100,8 +103,8 @@ public partial class AnaForm : RibbonForm
         "Panel" => new PanelEkraniControl(new PanelServisi(_baglam), new IslemServisi(_baglam)),
         "Müşteriler" => new MusteriListesiControl(new MusteriServisi(_baglam), _personel.SubeId),
         "Hesaplar" => new HesapListesiControl(new HesapServisi(_baglam), new MusteriServisi(_baglam), _personel),
-        "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam), _personel),
-        "Havale" => new HavaleControl(new HesapServisi(_baglam), new IslemServisi(_baglam), _personel),
+        "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
+        "Havale" => new HavaleControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
         "İşlem Geçmişi" => new IslemGecmisiControl(new IslemServisi(_baglam)),
         _ => new HazirlaniyorControl(anahtar)
     };

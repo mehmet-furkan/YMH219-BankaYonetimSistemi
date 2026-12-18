@@ -145,7 +145,8 @@ ML.NET uygulamanın içinde çalışıyor, internet gerektirmiyor.
 - Son 1 saatteki işlem sayısı.
 - Karşı hesaba ilk kez mi gönderiliyor.
 - Hesabın yaşı.
-- İşlem türü.
+- İşlem türü (çıkış mı, giden havale mi).
+- Son 24 saatteki çıkış sayısı ve tutarın bakiyeye oranı (uygulama sırasında eklendi: parçalı çekim ve hesabı boşaltma kalıpları bunlarsız ayırt edilemiyordu).
 
 **Model:** İkili sınıflandırma (FastTree). Çıktı 0–100 arası bir risk puanı. 70 ve üstü "şüpheli" sayılır.
 
@@ -153,6 +154,7 @@ ML.NET uygulamanın içinde çalışıyor, internet gerektirmiyor.
 - Gerçek banka verisi olmadığı için örnek veri yükleyici, normal davranışların yanına bilinen şüpheli kalıplar ekler. Örnekler: gece yarısı yüksek tutar, kısa sürede çok sayıda havale, yeni hesaptan büyük çıkış.
 - Model bu veriyle eğitilir.
 - Raporda verinin sentetik olduğu açıkça yazılacak.
+- Başarı 5 parçalı çapraz doğrulamayla ölçülür: model, eğitimde hiç görmediği müşterilerin işlemleriyle sınanır.
 
 **Çalışma şekli:**
 - Her yeni işlem kaydedilirken puanlanır ve puan `Islem.RiskPuani` alanına yazılır.

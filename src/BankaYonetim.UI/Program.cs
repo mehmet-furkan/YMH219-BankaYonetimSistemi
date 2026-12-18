@@ -1,10 +1,12 @@
 using System.Globalization;
 using BankaYonetim.Business;
 using BankaYonetim.Business.Servisler;
+using BankaYonetim.Business.YapayZeka;
 using BankaYonetim.Data;
 using BankaYonetim.Entities;
 using BankaYonetim.UI.Formlar;
 using BankaYonetim.UI.Ortak;
+using DevExpress.XtraEditors;
 
 namespace BankaYonetim.UI;
 
@@ -26,6 +28,9 @@ static class Program
         using var baglam = BankaDbContext.Olustur();
         VeritabaniHazirlayici.Hazirla(baglam); // yoksa oluşturur, boşsa örnek veriyi yükler
 
+        var risk = new RiskServisi(baglam, VeritabaniYolu.RiskModeli());
+        YapayZekayiHazirla(risk);
+
         // Giriş kilidi sayaçları bu nesnede tutulduğu için oturum kapatılıp açılsa da aynı nesne kullanılır.
         var kimlik = new KimlikServisi(baglam);
 
@@ -43,11 +48,29 @@ static class Program
                 personel = giris.GirisYapan;
             }
 
-            using var anaForm = new AnaForm(baglam, personel) { AcilisEkrani = KomutSatirindanEkran(args) };
+            using var anaForm = new AnaForm(baglam, personel, risk) { AcilisEkrani = KomutSatirindanEkran(args) };
             args = []; // açılış ekranı yalnızca ilk açılışta kullanılır
             Application.Run(anaForm);
             if (!anaForm.OturumKapatildi)
                 return;
+        }
+    }
+
+    /// <summary>
+    /// Modeli yükler; ilk açılışta eğitir (birkaç saniye). Model hazırlanamazsa banka işlemleri yine
+    /// çalışır, yalnızca yeni işlemler puanlanmaz.
+    /// </summary>
+    private static void YapayZekayiHazirla(RiskServisi risk)
+    {
+        try
+        {
+            risk.Hazirla();
+        }
+        catch (Exception hata)
+        {
+            XtraMessageBox.Show(
+                "Şüpheli işlem modeli hazırlanamadı. Uygulama çalışmaya devam eder ama yeni işlemler puanlanmaz.\n\n" + hata.Message,
+                "Yapay zekâ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
