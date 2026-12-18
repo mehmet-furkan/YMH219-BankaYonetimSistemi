@@ -92,12 +92,12 @@ public partial class ParaIslemControl : XtraUserControl, IYenilenebilir
         if (cevap != DialogResult.Yes)
             return;
 
+        Islem islem;
         try
         {
-            if (Secim == IslemSecimi.Yatir)
-                _islemler.ParaYatir(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel);
-            else
-                _islemler.ParaCek(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel);
+            islem = Secim == IslemSecimi.Yatir
+                ? _islemler.ParaYatir(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel)
+                : _islemler.ParaCek(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel);
         }
         catch (BankaException hata)
         {
@@ -109,6 +109,7 @@ public partial class ParaIslemControl : XtraUserControl, IYenilenebilir
         decimal yeniBakiye = HesapSecici.Secili(lueHesap)?.Bakiye ?? 0;
         XtraMessageBox.Show(this, $"İşlem tamamlandı.\n\nYeni bakiye: {yeniBakiye:n2} {hesap.ParaBirimi}",
             btnUygula.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        RiskUyarisi.GerekirseGoster(this, islem);
         spnTutar.Value = 0;
         txtAciklama.Text = "";
     }

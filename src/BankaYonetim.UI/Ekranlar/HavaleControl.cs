@@ -127,9 +127,10 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
         if (cevap != DialogResult.Yes)
             return;
 
+        Islem giden;
         try
         {
-            _islemler.Havale(gonderen.Iban, _alici.Iban, tutar, txtAciklama.Text.Trim(), _personel);
+            (giden, _) = _islemler.Havale(gonderen.Iban, _alici.Iban, tutar, txtAciklama.Text.Trim(), _personel);
         }
         catch (BankaException hata)
         {
@@ -143,6 +144,7 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
         decimal yeniBakiye = HesapSecici.Secili(lueGonderen)?.Bakiye ?? 0;
         XtraMessageBox.Show(this, $"Havale tamamlandı.\n\nGönderenin yeni bakiyesi: {yeniBakiye:n2} {gonderen.ParaBirimi}",
             "Havale", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        RiskUyarisi.GerekirseGoster(this, giden);
         txtAlici.Text = "";
         spnTutar.Value = 0;
         txtAciklama.Text = "";
