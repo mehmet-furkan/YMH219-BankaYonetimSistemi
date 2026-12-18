@@ -46,7 +46,10 @@ public class PanelServisi : IPanelServisi
         int son30 = _baglam.Islemler.Count(i => i.Tarih >= otuzGunOnce && i.Tarih < yarin);
         int bugunku = _baglam.Islemler.Count(i => i.Tarih >= bugun && i.Tarih < yarin);
 
-        return new PanelOzeti(musteri, hesap, mevduat, son30, bugunku);
+        int supheli = _baglam.Islemler.Count(i =>
+            i.RiskPuani >= Islem.SupheliEsigi && i.IncelemeDurumu == IncelemeDurumu.Bekliyor);
+
+        return new PanelOzeti(musteri, hesap, mevduat, son30, bugunku, supheli);
     }
 
     public IReadOnlyList<GunlukAkis> GunlukAkislar(int gun = 30)

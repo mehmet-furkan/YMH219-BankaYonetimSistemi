@@ -141,7 +141,9 @@ public class IslemServisi : IIslemServisi
                 KarsiIban = i.KarsiHesap is null ? "" : IbanYardimcisi.Bicimle(i.KarsiHesap.Iban),
                 Aciklama = i.Aciklama,
                 Personel = i.Personel?.AdSoyad ?? "",
-                RiskPuani = i.RiskPuani
+                RiskPuani = i.RiskPuani,
+                Supheli = i.IncelemeDurumu == IncelemeDurumu.Supheli ||
+                          (i.SupheliMi && i.IncelemeDurumu == IncelemeDurumu.Bekliyor)
             })
             .ToList();
     }

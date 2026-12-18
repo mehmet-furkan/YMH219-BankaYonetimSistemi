@@ -106,4 +106,33 @@ public class RiskServisiTestleri
             File.Delete(yol);
         }
     }
+
+    [Fact]
+    public void YenidenEgit_PersonelKararlariniDogruCevapSayar()
+    {
+        string yol = Path.Combine(Path.GetTempPath(), $"risk-{Guid.NewGuid():N}.zip");
+        try
+        {
+            using var vt = new TestVeritabani();
+            using var baglam = vt.YeniBaglam();
+            VeritabaniHazirlayici.Hazirla(baglam, OrnekVeriOrtami.Bugun);
+
+            int etiketli = baglam.Islemler.Count(i => i.EgitimEtiketi == true);
+            baglam.Islemler.First(i => i.EgitimEtiketi == true).IncelemeDurumu = IncelemeDurumu.Temiz;
+            var etiketsiz = baglam.Islemler.Where(i => i.EgitimEtiketi == false).Take(3).ToList();
+            etiketsiz[0].EgitimEtiketi = null;                                  // incelenmemiş yeni işlem: eğitime girmez
+            (etiketsiz[1].EgitimEtiketi, etiketsiz[1].IncelemeDurumu) = (null, IncelemeDurumu.Supheli);
+            (etiketsiz[2].EgitimEtiketi, etiketsiz[2].IncelemeDurumu) = (null, IncelemeDurumu.Supheli);
+            baglam.SaveChanges();
+
+            var sonuc = new RiskServisi(baglam, yol).YenidenEgit();
+
+            Assert.Equal(baglam.Islemler.Count() - 1, sonuc.IslemSayisi);
+            Assert.Equal(etiketli - 1 + 2, sonuc.SupheliSayisi);
+        }
+        finally
+        {
+            File.Delete(yol);
+        }
+    }
 }

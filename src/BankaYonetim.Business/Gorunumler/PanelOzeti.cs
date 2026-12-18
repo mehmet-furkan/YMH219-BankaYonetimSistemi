@@ -6,7 +6,8 @@ public record PanelOzeti(
     int AktifHesap,
     decimal TlMevduat,
     int Son30GunIslem,
-    int BugunkuIslem);
+    int BugunkuIslem,
+    int BekleyenSupheli);
 
 /// <summary>Grafikteki bir gün: o gün TL hesaplara giren ve çıkan para.</summary>
 public record GunlukAkis(DateTime Gun, decimal Giris, decimal Cikis)

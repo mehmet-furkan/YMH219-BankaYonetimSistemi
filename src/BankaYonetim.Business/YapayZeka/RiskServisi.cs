@@ -42,13 +42,17 @@ public class RiskServisi
         return true;
     }
 
-    /// <summary>Modeli etiketli örnek veriyle baştan eğitir, dosyaya kaydeder ve geçmişi yeniden puanlar.</summary>
+    /// <summary>
+    /// Modeli etiketli örnek veri ve personelin inceleme kararlarıyla baştan eğitir, dosyaya kaydeder
+    /// ve geçmişi yeniden puanlar. Personel bir işlemi "temiz" işaretlediyse model bunu öğrenir.
+    /// </summary>
     public EgitimSonucu YenidenEgit()
     {
         var islemler = TumOzellikler();
         var ornekler = islemler
-            .Where(i => i.Islem.EgitimEtiketi is not null) // kullanıcının girdiği işlemlerin etiketi yoktur
-            .Select(i => new EgitimOrnegi(i.Ozellikler, i.Islem.EgitimEtiketi!.Value, i.Islem.Hesap!.MusteriId))
+            .Select(i => (i.Islem, i.Ozellikler, Etiket: DogruCevap(i.Islem)))
+            .Where(i => i.Etiket is not null) // incelenmemiş yeni işlemlerin doğru cevabı bilinmez
+            .Select(i => new EgitimOrnegi(i.Ozellikler, i.Etiket!.Value, i.Islem.Hesap!.MusteriId))
             .ToList();
 
         var (analizci, sonuc) = MlNetRiskAnalizcisi.Egit(ornekler);
@@ -76,6 +80,14 @@ public class RiskServisi
             System.Diagnostics.Trace.TraceWarning($"İşlem puanlanamadı: {hata.Message}");
         }
     }
+
+    /// <summary>Personelin kararı varsa o, yoksa örnek verideki etiket; ikisi de yoksa null.</summary>
+    private static bool? DogruCevap(Islem islem) => islem.IncelemeDurumu switch
+    {
+        IncelemeDurumu.Temiz => false,
+        IncelemeDurumu.Supheli => true,
+        _ => islem.EgitimEtiketi
+    };
 
     private bool ModeliYukle()
     {

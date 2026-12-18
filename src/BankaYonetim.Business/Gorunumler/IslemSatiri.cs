@@ -42,6 +42,9 @@ public class IslemSatiri
     public string Aciklama { get; init; } = "";
     public string Personel { get; init; } = "";
     public int RiskPuani { get; init; }
+
+    /// <summary>Tabloda kırmızı gösterilir: puanı yüksek ve temiz denmemiş ya da personel şüpheli bulmuş.</summary>
+    public bool Supheli { get; init; }
 }
 
 /// <summary>
