@@ -124,11 +124,11 @@ Bağımlılık yönü tek yönlü: UI → Business → Data → Entities.
 |---|---|
 | Sınıf / nesne, kapsülleme | Bakiye dışarıdan değiştirilemez. Yalnızca `ParaYatir` ve `ParaCek` metotlarıyla değişir; bu metotlar tutarı doğrular. |
 | Kalıtım + soyut sınıf | `abstract class Hesap` sınıfından `VadesizHesap`, `VadeliHesap` ve `DovizHesap` türer. `abstract class Musteri` sınıfından `BireyselMusteri` ve `KurumsalMusteri` türer. |
-| Çok biçimlilik | `Hesap.FaizHesapla()` ve `Hesap.CekilebilirMi(tutar)` her hesap türünde farklı çalışır. Örneğin vadeli hesaptan vade dolmadan para çekilemez. |
+| Çok biçimlilik | `Hesap.FaizHesapla()` ve `Hesap.CekimEngeli()` her hesap türünde farklı çalışır. Örneğin vadeli hesaptan vade dolmadan para çekilemez. |
 | Arayüz | `IRepository<T>`, `IMusteriServisi`, `IIslemServisi`, `IRiskAnalizcisi` |
-| Generic yapılar | `Repository<T> where T : VarlikTabani`, `Sonuc<T>` dönüş tipi |
-| Koleksiyonlar | `List<Islem>`, `Dictionary<RolTipi, HashSet<Yetki>>` yetki tablosu |
-| İstisna yönetimi | `BankaException` sınıfından `YetersizBakiyeException`, `LimitAsildiException`, `HesapKapaliException` ve `GecersizGirdiException` türer. Arayüz bu hataları yakalayıp Türkçe mesaj gösterir. |
+| Generic yapılar | `Repository<T> where T : VarlikTabani`, `HesapServisi.Ac<T> where T : Hesap` (her hesap türünün ortak açılış adımları) |
+| Koleksiyonlar | `List<Islem>`, giriş kilidi için `Dictionary` (kullanıcı adı → hatalı deneme), örnek veride tekrarsız kimlik no için `HashSet<string>` |
+| İstisna yönetimi | `BankaException` sınıfından `YetersizBakiyeException`, `LimitAsildiException`, `HesapKapaliException`, `VadeDolmadiException` ve `GecersizGirdiException` türer. Arayüz bu hataları yakalayıp Türkçe mesaj gösterir. |
 | Doğrulama | TCKN algoritma kontrolü, IBAN mod-97 kontrolü, e-posta ve telefon biçim kontrolü |
 
 Parolalar düz metin olarak saklanmayacak; PBKDF2 ile tuzlanıp özetlenecek.

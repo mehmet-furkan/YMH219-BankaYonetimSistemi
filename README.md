@@ -90,7 +90,7 @@ Bağımlılık tek yönlüdür: UI → Business → Data → Entities.
 | Çok biçimlilik | `FaizHesapla` ve `CekimEngeli` hesap türüne göre farklı çalışır (ör. vadeli hesaptan vade dolmadan para çekilemez) |
 | Kapsülleme | `Bakiye` dışarıdan değiştirilemez, yalnızca `ParaYatir` ve `ParaCek` ile değişir |
 | Arayüz | `IRepository<T>`, `IMusteriServisi`, `IHesapServisi`, `IIslemServisi`, `IRiskAnalizcisi` |
-| Generic yapı | `Repository<T>`, `Sonuc<T>` |
+| Generic yapı | `Repository<T> where T : VarlikTabani`, `HesapServisi.Ac<T> where T : Hesap` |
 | İstisna yönetimi | `BankaException` ve ondan türeyen hatalar (ör. `YetersizBakiyeException`) |
 
 ## Yapay zekâ kullanımı

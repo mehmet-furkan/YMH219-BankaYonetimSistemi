@@ -145,19 +145,4 @@ public class MusteriServisiTestleri : ServisTestTabani
 
         Assert.Equal(new[] { "Kadıköy", "Merkez" }, _servis.Subeler().Select(s => s.Ad));
     }
-
-    [Fact]
-    public void Sonuc_BankaHatasiniMesajaCevirir()
-    {
-        var m = YeniBireysel();
-        m.Tckn = "00000000000";
-        var sonuc = Sonuc<Musteri>.Calistir(() => _servis.Ekle(m));
-        Assert.False(sonuc.Basarili);
-        Assert.Null(sonuc.Deger);
-        Assert.Contains("kimlik", sonuc.Mesaj);
-
-        var iyi = Sonuc<Musteri>.Calistir(() => _servis.Ekle(YeniBireysel(3)));
-        Assert.True(iyi.Basarili);
-        Assert.Equal("M000001", iyi.Deger!.MusteriNo);
-    }
 }
