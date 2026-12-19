@@ -29,7 +29,8 @@ Görüntülerdeki bütün kişi, kimlik ve hesap bilgileri uydurmadır.
 | **Havale**<br>![Havale](docs/ekranlar/08-havale.png) | **İşlem geçmişi**<br>![İşlem geçmişi](docs/ekranlar/09-islem-gecmisi.png) |
 | **Hesap dökümü**<br>![Hesap dökümü](docs/ekranlar/10-hesap-dokumu.png) | **Şüpheli işlemler**<br>![Şüpheli işlemler](docs/ekranlar/11-supheli-islemler.png) |
 | **Şüpheli işlem uyarısı**<br>![Şüpheli işlem uyarısı](docs/ekranlar/12-supheli-uyari.png) | **Personel (yönetici)**<br>![Personel](docs/ekranlar/13-personel.png) |
-| **Şubeler (yönetici)**<br>![Şubeler](docs/ekranlar/14-subeler.png) | |
+| **Personel formu (yönetici)**<br>![Personel formu](docs/ekranlar/15-personel-formu.png) | **Şubeler (yönetici)**<br>![Şubeler](docs/ekranlar/14-subeler.png) |
+| **Şube formu (yönetici)**<br>![Şube formu](docs/ekranlar/16-sube-formu.png) | |
 
 ## Kurulum ve çalıştırma
 Gerekenler: Windows 10/11 (64 bit), .NET 10 SDK, Visual Studio 2026 ve DevExpress WinForms 26.1.5. DevExpress paketleri nuget.org'da değildir; DevExpress kurulumu bunları bilgisayara yerel NuGet kaynağı olarak ekler.
