@@ -80,7 +80,7 @@ src/BankaYonetim.Business   → servisler ve yapay zekâ
 src/BankaYonetim.UI         → WinForms + DevExpress arayüzü
 tests/BankaYonetim.Tests    → birim testleri
 kurulum                     → Inno Setup betiği ve paketleme betiği
-docs                        → tasarım belgesi ve ekran görüntüleri
+docs                        → tasarım belgesi, diyagramlar ve ekran görüntüleri
 ```
 Bağımlılık tek yönlüdür: UI → Business → Data → Entities.
 
@@ -93,6 +93,18 @@ Bağımlılık tek yönlüdür: UI → Business → Data → Entities.
 | Arayüz | `IRepository<T>`, `IMusteriServisi`, `IHesapServisi`, `IIslemServisi`, `IRiskAnalizcisi` |
 | Generic yapı | `Repository<T> where T : VarlikTabani`, `HesapServisi.Ac<T> where T : Hesap` |
 | İstisna yönetimi | `BankaException` ve ondan türeyen hatalar (ör. `YetersizBakiyeException`) |
+
+## Diyagramlar
+- [Sınıf diyagramı: varlıklar](docs/diyagramlar/01-sinif-varliklar.png)
+- [Sınıf diyagramı: servisler, yapay zekâ ve veri katmanı](docs/diyagramlar/02-sinif-servisler.png)
+- [Sınıf diyagramı: hata sınıfları](docs/diyagramlar/03-sinif-istisnalar.png)
+- [Kullanım durumu (use-case)](docs/diyagramlar/04-kullanim-durumu.png)
+- [Aktivite: havale](docs/diyagramlar/05-aktivite-havale.png)
+- [Sıralama (sequence): havale](docs/diyagramlar/06-siralama-havale.png)
+- [Etkileşim (interaction): şüpheli işlem inceleme ve modeli yeniden eğitme](docs/diyagramlar/07-etkilesim-inceleme.png)
+- [ER diyagramı](docs/diyagramlar/08-er.png)
+
+![ER diyagramı](docs/diyagramlar/08-er.png)
 
 ## Yapay zekâ kullanımı
 Bu projede yapay zekâ iki ayrı şekilde yer alıyor:
