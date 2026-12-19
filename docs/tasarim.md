@@ -1,7 +1,6 @@
 # Banka Yönetim Sistemi — Tasarım
 
 YMH219 Nesne Tabanlı Programlama dönem projesi. Bireysel.
-Tarih: 14 Aralık 2026. Sunumlar yaklaşık 21 Aralık'ta başlıyor.
 
 ## 1. Amaç
 
@@ -38,7 +37,7 @@ Bir banka şubesinde çalışan personelin kullandığı bir masaüstü uygulama
 - Visual Studio 2026, C#, .NET 10, Windows Forms.
 - DevExpress 26.1.5 bilgisayarda kurulu. Deneme süresi dolduğu için arayüzde "trial" filigranı görünecek; föy bunu kabul ediyor.
 - Access dışında bir veritabanı. **SQLite + Entity Framework Core** seçildi:
-  - Kurulum gerektirmiyor, hocanın bilgisayarında da direkt çalışır.
+  - Kurulum gerektirmiyor, başka bir bilgisayarda da direkt çalışır.
   - Föy EF Core'u öneriyor.
 - Repoya parola, API anahtarı veya bağlantı dizesi girmeyecek.
   - Veritabanı dosyası `%LOCALAPPDATA%\BankaYonetim\banka.db` konumunda tutulacak.
