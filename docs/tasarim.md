@@ -7,7 +7,6 @@ Tarih: 14 Aralık 2026. Sunumlar yaklaşık 21 Aralık'ta başlıyor.
 
 Bir banka şubesinde çalışan personelin kullandığı bir masaüstü uygulaması. Personel müşteri kaydeder, hesap açar, para yatırır, para çeker, havale yapar ve hesap dökümü alır. Yönetici ayrıca personeli ve şubeleri yönetir.
 
-Bu konuyu sınıfta 3 kişi seçti. Bizi diğerlerinden ayıracak üç şey var:
 - Göze hoş gelen bir arayüz.
 - Şüpheli işlemleri bulan yapay zekâ özelliği.
 - Ders kavramlarının (kalıtım, arayüz, istisna vb.) kodda açıkça görünmesi.
