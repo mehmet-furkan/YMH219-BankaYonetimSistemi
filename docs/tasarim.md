@@ -55,23 +55,24 @@ Bir banka şubesinde çalışan personelin kullandığı bir masaüstü uygulama
 ## 5. Ekranlar
 
 **Ana pencere**
-- Üstte DevExpress Ribbon (Office tarzı menü şeridi).
-- Solda gezinme menüsü (Accordion).
-- Ortada sekmeli içerik alanı.
-- Ribbon'da tema seçici var. Varsayılan tema modern ve açık renkli; koyu tema da seçilebiliyor.
-- Altta durum çubuğu: giriş yapan personel, rolü ve şubesi.
+- Solda lacivert gezinme menüsü (DevExpress AccordionControl): üstte amblem, altta giriş yapan personel ve rolü. Açık ekran menüde seçili görünür; "Şüpheli İşlemler" satırında inceleme bekleyen işlem sayısı yazar.
+- Üstte ince bir çubuk: solda şube, sağda açık/koyu tema, oturumu kapat ve çıkış düğmeleri.
+- Ortada sekmeli içerik alanı (XtraTabbedMdiManager).
+- Açık ve koyu temanın renkleri DevExpress WXI temasına eklenen iki palettedir (`Tema.cs`); seçim bir sonraki açılışta hatırlanır.
+
+> İlk sürümde üstte Ribbon menüsü ve hazır tema galerisi vardı. 23 Aralık'ta daha sade bir görünüm için bu düzene geçildi.
 
 ```
-┌──────────────────────────────────────────────────────────┐
-│ [Müşteri Ekle][Hesap Aç][Havale][Döküm PDF]   Tema ▾  👤 │
-├───────────┬──────────────────────────────────────────────┤
-│ ▸ Panel   │ ┌Mevduat──┐ ┌Bugün────┐ ┌⚠ Şüpheli┐          │
-│ ▸ Müşteri │ │ ₺4,2 Mn │ │ 37 işlem│ │    3    │          │
-│ ▸ Hesaplar│ └─────────┘ └─────────┘ └─────────┘          │
-│ ▸ İşlemler│ [30 günlük giriş-çıkış grafiği] [şube pastası]│
-│ ▸ Şüpheli │ Son işlemler tablosu (şüpheliler kırmızı)    │
-│ ▸ Personel│                                              │
-└───────────┴──────────────────────────────────────────────┘
+┌────────────┬──────────────────────────────────────────────┐
+│ ⌂ Banka    │ Merkez Şube     [Koyu tema] Oturumu kapat ⏻  │
+│   Yönetim  ├──────────────────────────────────────────────┤
+│ Panel      │ Panel ×  Hesaplar ×                          │
+│ Müşteriler │ ┌TL mevduat─┬Müşteri─┬İşlemler─┬Şüpheli──┐   │
+│ Hesaplar   │ └───────────┴────────┴─────────┴─────────┘   │
+│ Havale     │ [TL para akışı grafiği]   [şube halkası]     │
+│ Şüpheli 102│ Son işlemler tablosu (şüpheliler kırmızı)    │
+│ YH Yönetici│                                              │
+└────────────┴──────────────────────────────────────────────┘
 ```
 
 | Ekran | İçerik |

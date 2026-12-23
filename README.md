@@ -30,7 +30,7 @@ Görüntülerdeki bütün kişi, kimlik ve hesap bilgileri uydurmadır.
 | **Hesap dökümü**<br>![Hesap dökümü](docs/ekranlar/10-hesap-dokumu.png) | **Şüpheli işlemler**<br>![Şüpheli işlemler](docs/ekranlar/11-supheli-islemler.png) |
 | **Şüpheli işlem uyarısı**<br>![Şüpheli işlem uyarısı](docs/ekranlar/12-supheli-uyari.png) | **Personel (yönetici)**<br>![Personel](docs/ekranlar/13-personel.png) |
 | **Personel formu (yönetici)**<br>![Personel formu](docs/ekranlar/15-personel-formu.png) | **Şubeler (yönetici)**<br>![Şubeler](docs/ekranlar/14-subeler.png) |
-| **Şube formu (yönetici)**<br>![Şube formu](docs/ekranlar/16-sube-formu.png) | |
+| **Şube formu (yönetici)**<br>![Şube formu](docs/ekranlar/16-sube-formu.png) | **Koyu tema**<br>![Koyu tema](docs/ekranlar/17-panel-koyu.png) |
 
 ## Kurulum ve çalıştırma
 Gerekenler: Windows 10/11 (64 bit), .NET 10 SDK, Visual Studio 2026 ve DevExpress WinForms 26.1.5. DevExpress paketleri nuget.org'da değildir; DevExpress kurulumu bunları bilgisayara yerel NuGet kaynağı olarak ekler.
@@ -110,7 +110,7 @@ Bağımlılık tek yönlüdür: UI → Business → Data → Entities.
 Bu projede yapay zekâ iki ayrı şekilde yer alıyor:
 
 1. **Uygulamanın özelliği olarak:** ML.NET ile eğitilen bir sınıflandırma modeli her para işlemine 0–100 arası bir risk puanı verir ve olağan dışı işlemleri "şüpheli" olarak işaretler. Model uygulamanın içinde çalışır, internet gerektirmez. Eğitim verisi gerçek banka verisi değildir; örnek veri yükleyicinin ürettiği sentetik veridir. Çapraz doğrulamada (modelin hiç görmediği müşterilerle) şüpheli işlemlerin yaklaşık %68'i yakalandı, "şüpheli" uyarılarının yaklaşık %96'sı doğru çıktı; bu oranlar yalnızca sentetik veri için geçerlidir.
-2. **Geliştirme aracı olarak:** Kodun yazımında, birim testlerinde ve belgelerde Anthropic'in **Claude Code** yapay zekâ asistanından yararlanıldı. Konu, kapsam, ekranlar ve tasarım kararları öğrenci tarafından belirlendi; üretilen kod derlenip testlerle denetlendi. Ayrıntılar yazılı raporda yer alıyor.
+2. **Geliştirme aracı olarak:** Kodun yazımında, birim testlerinde ve belgelerde Anthropic'in **Claude Code** yapay zekâ asistanından yararlanıldı. Arayüzün son görünümünün taslağını (renkler, yerleşim) OpenAI'nin **Codex** aracı hazırladı. Konu, kapsam, ekranlar ve tasarım kararları öğrenci tarafından belirlendi; üretilen kod derlenip testlerle denetlendi. Ayrıntılar yazılı raporda yer alıyor.
 
 ---
 **Mehmet Furkan Akyar** — 240541056
