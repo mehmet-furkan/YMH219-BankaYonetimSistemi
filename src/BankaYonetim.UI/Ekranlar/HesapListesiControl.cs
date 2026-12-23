@@ -3,6 +3,7 @@ using BankaYonetim.Business.Servisler;
 using BankaYonetim.Entities;
 using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.UI.Formlar;
+using BankaYonetim.UI.Ortak;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
 using DevExpress.XtraGrid.Views.Base;
@@ -102,6 +103,6 @@ public partial class HesapListesiControl : XtraUserControl
     private void gvHesaplar_RowStyle(object? sender, RowStyleEventArgs e)
     {
         if (sender is GridView gv && gv.GetRow(e.RowHandle) is HesapListesiSatiri { Aktif: false })
-            e.Appearance.ForeColor = Color.Gray;
+            e.Appearance.ForeColor = Tema.Renkler.SonukMetin;
     }
 }

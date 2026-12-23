@@ -114,13 +114,14 @@ public partial class SupheliIslemlerControl : XtraUserControl, IYenilenebilir
             "Model hazır", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
-    /// <summary>Risk puanı: 90 ve üstü koyu kırmızı, altı turuncu.</summary>
+    /// <summary>Risk puanı uyarı renginde yazılır; 90 ve üstü ayrıca kalındır.</summary>
     private void gvSupheli_RowCellStyle(object? sender, RowCellStyleEventArgs e)
     {
         if (e.Column.FieldName != nameof(SupheliIslemSatiri.RiskPuani) ||
             sender is not GridView gv || gv.GetRow(e.RowHandle) is not SupheliIslemSatiri satir)
             return;
-        e.Appearance.BackColor = satir.RiskPuani >= 90 ? Color.FromArgb(200, 30, 30) : Color.FromArgb(202, 80, 16);
-        e.Appearance.ForeColor = Color.White;
+        e.Appearance.BackColor = Tema.Renkler.UyariZemin;
+        e.Appearance.ForeColor = Tema.Renkler.Negatif;
+        e.Appearance.FontStyleDelta = satir.RiskPuani >= 90 ? FontStyle.Bold : FontStyle.Regular;
     }
 }

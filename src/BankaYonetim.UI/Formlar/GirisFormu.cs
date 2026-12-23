@@ -1,6 +1,7 @@
 using BankaYonetim.Business.Servisler;
 using BankaYonetim.Entities;
 using BankaYonetim.Entities.Hatalar;
+using BankaYonetim.UI.Ortak;
 using DevExpress.XtraEditors;
 
 namespace BankaYonetim.UI.Formlar;
@@ -17,6 +18,8 @@ public partial class GirisFormu : XtraForm
     {
         InitializeComponent();
         _kimlik = kimlik;
+        amblem.SvgImage = Simgeler.Amblem(Tema.Renkler.Metin);
+        IconOptions.SvgImage = Simgeler.Amblem(Tema.Menu.Secili);
     }
 
     private void btnGiris_Click(object? sender, EventArgs e)

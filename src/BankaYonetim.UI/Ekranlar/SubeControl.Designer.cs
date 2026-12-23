@@ -20,6 +20,7 @@ partial class SubeControl
         gvSubeler = new DevExpress.XtraGrid.Views.Grid.GridView();
         pnlAlt = new PanelControl();
         btnYeni = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnYeni);
         btnDuzenle = new SimpleButton();
         btnSil = new SimpleButton();
         ((System.ComponentModel.ISupportInitialize)pnlAlt).BeginInit();

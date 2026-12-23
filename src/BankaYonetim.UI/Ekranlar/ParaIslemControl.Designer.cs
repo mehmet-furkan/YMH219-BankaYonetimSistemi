@@ -24,6 +24,7 @@ partial class ParaIslemControl
         lblBirim = new LabelControl();
         txtAciklama = new TextEdit();
         btnUygula = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnUygula);
         ((System.ComponentModel.ISupportInitialize)grp).BeginInit();
         grp.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)lueHesap.Properties).BeginInit();

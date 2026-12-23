@@ -25,6 +25,7 @@ partial class HavaleControl
         lblBirim = new LabelControl();
         txtAciklama = new TextEdit();
         btnGonder = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnGonder);
         ((System.ComponentModel.ISupportInitialize)grp).BeginInit();
         grp.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)lueGonderen.Properties).BeginInit();

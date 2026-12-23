@@ -81,6 +81,6 @@ public partial class PersonelControl : XtraUserControl, IYenilenebilir
     private void gvPersonel_RowStyle(object? sender, RowStyleEventArgs e)
     {
         if (gvPersonel.GetRow(e.RowHandle) is PersonelSatiri { Aktif: false })
-            e.Appearance.ForeColor = Color.Gray;
+            e.Appearance.ForeColor = Tema.Renkler.SonukMetin;
     }
 }

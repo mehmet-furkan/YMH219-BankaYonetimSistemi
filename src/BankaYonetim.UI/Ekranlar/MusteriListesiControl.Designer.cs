@@ -26,6 +26,7 @@ partial class MusteriListesiControl
         gvHesaplar = new DevExpress.XtraGrid.Views.Grid.GridView();
         pnlAlt = new DevExpress.XtraEditors.PanelControl();
         btnYeni = new DevExpress.XtraEditors.SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnYeni);
         btnDuzenle = new DevExpress.XtraEditors.SimpleButton();
         btnSil = new DevExpress.XtraEditors.SimpleButton();
         btnAktifeAl = new DevExpress.XtraEditors.SimpleButton();

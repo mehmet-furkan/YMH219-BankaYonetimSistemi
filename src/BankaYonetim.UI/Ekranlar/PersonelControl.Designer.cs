@@ -22,6 +22,7 @@ partial class PersonelControl
         gvPersonel = new DevExpress.XtraGrid.Views.Grid.GridView();
         pnlAlt = new PanelControl();
         btnYeni = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnYeni);
         btnDuzenle = new SimpleButton();
         btnAktiflik = new SimpleButton();
         ((System.ComponentModel.ISupportInitialize)pnlAlt).BeginInit();

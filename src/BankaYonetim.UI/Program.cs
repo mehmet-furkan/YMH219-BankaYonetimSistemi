@@ -23,7 +23,7 @@ static class Program
 
         ApplicationConfiguration.Initialize();
         HataYakalayici.Baslat();
-        TemaAyari.Uygula();
+        Tema.Baslat();
         DevExpress.XtraEditors.Controls.Localizer.Active = new TurkceMetinler();
 
         // Uygulama boyunca tek veritabanı bağlamı kullanılır (masaüstü, tek kullanıcı).

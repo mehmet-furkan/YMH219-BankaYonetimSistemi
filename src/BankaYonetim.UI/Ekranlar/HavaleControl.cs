@@ -16,8 +16,8 @@ namespace BankaYonetim.UI.Ekranlar;
 /// </summary>
 public partial class HavaleControl : XtraUserControl, IYenilenebilir
 {
-    private static readonly Color Yesil = Color.FromArgb(0, 128, 0);
-    private static readonly Color Kirmizi = Color.FromArgb(200, 30, 30);
+    private static Color Yesil => Tema.Renkler.Pozitif;
+    private static Color Kirmizi => Tema.Renkler.Negatif;
 
     private readonly IHesapServisi _hesaplar;
     private readonly IIslemServisi _islemler;
@@ -67,12 +67,12 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
         string iban = (txtAlici.Text ?? "").Replace(" ", "").ToUpperInvariant();
         if (iban.Length == 0)
         {
-            Yaz("Alıcının IBAN'ını yazın (TR ile başlayan 26 karakter).", Color.Gray);
+            Yaz("Alıcının IBAN'ını yazın (TR ile başlayan 26 karakter).", Tema.Renkler.IkincilMetin);
             return;
         }
         if (iban.Length < IbanYardimcisi.Uzunluk)
         {
-            Yaz($"{iban.Length}/{IbanYardimcisi.Uzunluk} karakter", Color.Gray);
+            Yaz($"{iban.Length}/{IbanYardimcisi.Uzunluk} karakter", Tema.Renkler.IkincilMetin);
             return;
         }
         if (!IbanYardimcisi.GecerliMi(iban))

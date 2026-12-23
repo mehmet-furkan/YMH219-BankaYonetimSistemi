@@ -24,6 +24,7 @@ partial class SupheliIslemlerControl
         gvSupheli = new DevExpress.XtraGrid.Views.Grid.GridView();
         pnlAlt = new PanelControl();
         btnSupheli = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnSupheli);
         btnTemiz = new SimpleButton();
         btnGeriAl = new SimpleButton();
         btnEgit = new SimpleButton();

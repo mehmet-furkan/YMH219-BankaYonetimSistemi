@@ -26,6 +26,7 @@ partial class HesapListesiControl
         gvHesaplar = new DevExpress.XtraGrid.Views.Grid.GridView();
         pnlAlt = new DevExpress.XtraEditors.PanelControl();
         btnYeni = new DevExpress.XtraEditors.SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnYeni);
         btnKapat = new DevExpress.XtraEditors.SimpleButton();
         lblIpucu = new DevExpress.XtraEditors.LabelControl();
         ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();

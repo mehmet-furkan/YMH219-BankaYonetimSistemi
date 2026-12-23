@@ -2,6 +2,7 @@ using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Business.Servisler;
 using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.UI.Formlar;
+using BankaYonetim.UI.Ortak;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid;
@@ -161,13 +162,13 @@ public partial class MusteriListesiControl : XtraUserControl
     private void gvMusteriler_RowStyle(object? sender, RowStyleEventArgs e)
     {
         if (sender is GridView gv && gv.GetRow(e.RowHandle) is MusteriSatiri { Aktif: false })
-            e.Appearance.ForeColor = Color.Gray;
+            e.Appearance.ForeColor = Tema.Renkler.SonukMetin;
     }
 
     /// <summary>Kapalı hesaplar gri görünür.</summary>
     private void gvHesaplar_RowStyle(object? sender, RowStyleEventArgs e)
     {
         if (sender is GridView gv && gv.GetRow(e.RowHandle) is HesapSatiri { Durum: "Kapalı" })
-            e.Appearance.ForeColor = Color.Gray;
+            e.Appearance.ForeColor = Tema.Renkler.SonukMetin;
     }
 }

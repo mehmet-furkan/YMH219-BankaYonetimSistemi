@@ -90,6 +90,6 @@ public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
         if (e.Column.FieldName != nameof(IslemSatiri.IsaretliTutar) || sender is not GridView gv)
             return;
         if (gv.GetRow(e.RowHandle) is IslemSatiri satir)
-            e.Appearance.ForeColor = satir.Giris ? Color.FromArgb(0, 128, 0) : Color.FromArgb(200, 30, 30);
+            e.Appearance.ForeColor = satir.Giris ? Tema.Renkler.Pozitif : Tema.Renkler.Negatif;
     }
 }

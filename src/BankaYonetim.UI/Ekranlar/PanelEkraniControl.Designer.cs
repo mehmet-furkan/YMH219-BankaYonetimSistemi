@@ -18,10 +18,10 @@ partial class PanelEkraniControl
     private void InitializeComponent()
     {
         tablo = new TableLayoutPanel();
-        kartMusteri = new OzetKarti("Müşteriler", Color.FromArgb(0, 114, 198));
-        kartSupheli = new OzetKarti("Şüpheli İşlemler", Color.FromArgb(200, 30, 30));
-        kartMevduat = new OzetKarti("TL Mevduat", Color.FromArgb(16, 124, 16));
-        kartIslem = new OzetKarti("İşlemler", Color.FromArgb(202, 80, 16));
+        ozetSeridi = new OzetSeridi();
+        kartAkis = new KartPaneli("TL para akışı");
+        kartPasta = new KartPaneli("Şubelere göre TL mevduat");
+        kartSon = new KartPaneli("Son işlemler");
         akisGrafik = new ChartControl();
         pastaGrafik = new ChartControl();
         gridSon = new DevExpress.XtraGrid.GridControl();
@@ -33,64 +33,78 @@ partial class PanelEkraniControl
         tablo.SuspendLayout();
         SuspendLayout();
         //
-        // tablo: 4 sütun; 1. satır kartlar, 2. satır grafikler, 3. satır son işlemler
+        // tablo: 1. satır özet sayılar, 2. satır grafikler, 3. satır son işlemler
         //
         tablo.Dock = DockStyle.Fill;
-        tablo.Padding = new Padding(8);
-        tablo.ColumnCount = 4;
-        for (int i = 0; i < 4; i++)
-            tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        tablo.ColumnCount = 2;
+        tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 67F));
+        tablo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
         tablo.RowCount = 3;
-        tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, 116F));
-        tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 58F));
-        tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 42F));
-        int sutun = 0;
-        foreach (var kart in new[] { kartMusteri, kartSupheli, kartMevduat, kartIslem })
-        {
-            kart.Dock = DockStyle.Fill;
-            kart.Margin = new Padding(6);
-            tablo.Controls.Add(kart, sutun++, 0);
-        }
-        akisGrafik.Dock = DockStyle.Fill;
-        akisGrafik.Margin = new Padding(6);
-        tablo.Controls.Add(akisGrafik, 0, 1);
-        tablo.SetColumnSpan(akisGrafik, 3);
-        pastaGrafik.Dock = DockStyle.Fill;
-        pastaGrafik.Margin = new Padding(6);
-        tablo.Controls.Add(pastaGrafik, 3, 1);
-        gridSon.Dock = DockStyle.Fill;
-        gridSon.Margin = new Padding(6);
-        tablo.Controls.Add(gridSon, 0, 2);
-        tablo.SetColumnSpan(gridSon, 4);
+        tablo.RowStyles.Add(new RowStyle(SizeType.Absolute, 154F));
+        tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 54F));
+        tablo.RowStyles.Add(new RowStyle(SizeType.Percent, 46F));
+        ozetSeridi.Dock = DockStyle.Fill;
+        ozetSeridi.Margin = new Padding(0, 0, 0, 18);
+        ozetSeridi.Name = "ozetSeridi";
+        tablo.Controls.Add(ozetSeridi, 0, 0);
+        tablo.SetColumnSpan(ozetSeridi, 2);
+        kartAkis.Dock = DockStyle.Fill;
+        kartAkis.Margin = new Padding(0, 0, 18, 18);
+        kartAkis.Name = "kartAkis";
+        kartAkis.Padding = new Padding(16, 80, 20, 12);
+        kartAkis.NotYaz("Son 30 gün");
+        kartAkis.Controls.Add(akisGrafik);
+        tablo.Controls.Add(kartAkis, 0, 1);
+        kartPasta.Dock = DockStyle.Fill;
+        kartPasta.Margin = new Padding(0, 0, 0, 18);
+        kartPasta.Name = "kartPasta";
+        kartPasta.Controls.Add(pastaGrafik);
+        tablo.Controls.Add(kartPasta, 1, 1);
+        kartSon.Dock = DockStyle.Fill;
+        kartSon.Name = "kartSon";
+        kartSon.Padding = new Padding(8, 54, 8, 10);
+        kartSon.Controls.Add(gridSon);
+        tablo.Controls.Add(kartSon, 0, 2);
+        tablo.SetColumnSpan(kartSon, 2);
         //
         // akisGrafik: giriş ve çıkış iki yarı saydam alan serisi
         //
+        akisGrafik.Dock = DockStyle.Fill;
         akisGrafik.Name = "akisGrafik";
-        akisGrafik.Titles.Add(new ChartTitle { Text = "Son 30 gün TL para akışı", Font = new Font("Segoe UI Semibold", 11F) });
-        akisGrafik.Series.Add(AlanSerisi("Giriş", nameof(Business.Gorunumler.GunlukAkis.Giris), Color.FromArgb(16, 124, 16)));
-        akisGrafik.Series.Add(AlanSerisi("Çıkış", nameof(Business.Gorunumler.GunlukAkis.Cikis), Color.FromArgb(200, 30, 30)));
-        akisGrafik.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Right;
-        akisGrafik.Legend.AlignmentVertical = LegendAlignmentVertical.Top;
+        akisGrafik.BorderOptions.Visibility = DevExpress.Utils.DefaultBoolean.False;
+        akisGrafik.Series.Add(AlanSerisi("Giriş", nameof(Business.Gorunumler.GunlukAkis.Giris)));
+        akisGrafik.Series.Add(AlanSerisi("Çıkış", nameof(Business.Gorunumler.GunlukAkis.Cikis)));
+        akisGrafik.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
         akisGrafik.CrosshairOptions.ShowArgumentLabels = true;
         //
-        // pastaGrafik: şubelere göre TL mevduat
+        // pastaGrafik: şubelere göre TL mevduat, ortasında toplam
         //
+        pastaGrafik.Dock = DockStyle.Fill;
         pastaGrafik.Name = "pastaGrafik";
-        pastaGrafik.Titles.Add(new ChartTitle { Text = "Şubelere göre TL mevduat", Font = new Font("Segoe UI Semibold", 11F) });
+        pastaGrafik.BorderOptions.Visibility = DevExpress.Utils.DefaultBoolean.False;
+        pastaGrafik.Legend.Visibility = DevExpress.Utils.DefaultBoolean.False;
+        pastaGrafik.CustomDrawSeriesPoint += pastaGrafik_CustomDrawSeriesPoint;
         var pasta = new Series("Mevduat", ViewType.Doughnut)
         {
             ArgumentDataMember = nameof(Business.Gorunumler.SubeMevduati.Sube),
-            ArgumentScaleType = ScaleType.Qualitative
+            ArgumentScaleType = ScaleType.Qualitative,
+            LabelsVisibility = DevExpress.Utils.DefaultBoolean.False,
+            ToolTipPointPattern = "{A}: {V:c0} ({VP:p0})"
         };
         pasta.ValueDataMembers.AddRange(nameof(Business.Gorunumler.SubeMevduati.TlMevduat));
-        pasta.Label.TextPattern = "{VP:p0}";
-        pasta.LegendTextPattern = "{A}: {V:c0}";
+        if (pasta.View is DoughnutSeriesView halka)
+        {
+            halka.HoleRadiusPercent = 74;
+            halka.TotalLabel.Visible = true;
+            halka.TotalLabel.TextPattern = "Toplam\n{TV:c0}";
+            halka.TotalLabel.Font = new Font("Segoe UI Semibold", 13F);
+        }
+        pastaGrafik.ToolTipEnabled = DevExpress.Utils.DefaultBoolean.True;
         pastaGrafik.Series.Add(pasta);
-        pastaGrafik.Legend.AlignmentHorizontal = LegendAlignmentHorizontal.Center;
-        pastaGrafik.Legend.AlignmentVertical = LegendAlignmentVertical.BottomOutside;
         //
         // gridSon / gvSon: son işlemler
         //
+        gridSon.Dock = DockStyle.Fill;
         gridSon.MainView = gvSon;
         gridSon.Name = "gridSon";
         gridSon.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gvSon });
@@ -99,8 +113,7 @@ partial class PanelEkraniControl
         gvSon.OptionsBehavior.Editable = false;
         gvSon.OptionsView.ShowGroupPanel = false;
         gvSon.OptionsView.ShowIndicator = false;
-        gvSon.OptionsView.ShowViewCaption = true;
-        gvSon.ViewCaption = "Son işlemler";
+        gvSon.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         gvSon.OptionsSelection.EnableAppearanceFocusedCell = false;
         var colTarih = Sutun("Tarih", "Tarih", 110);
         colTarih.DisplayFormat.FormatType = DevExpress.Utils.FormatType.DateTime;
@@ -135,8 +148,8 @@ partial class PanelEkraniControl
         ResumeLayout(false);
     }
 
-    /// <summary>Tarih eksenli, yarı saydam alan serisi.</summary>
-    private static Series AlanSerisi(string ad, string degerAlani, Color renk)
+    /// <summary>Tarih eksenli alan serisi (rengi temadan gelir).</summary>
+    private static Series AlanSerisi(string ad, string degerAlani)
     {
         var seri = new Series(ad, ViewType.Area)
         {
@@ -144,11 +157,6 @@ partial class PanelEkraniControl
             ArgumentScaleType = ScaleType.DateTime
         };
         seri.ValueDataMembers.AddRange(degerAlani);
-        if (seri.View is AreaSeriesView alan)
-        {
-            alan.Color = renk;
-            alan.Transparency = 110; // 0 opak, 255 tamamen saydam: iki alan üst üste görünsün
-        }
         return seri;
     }
 
@@ -162,10 +170,10 @@ partial class PanelEkraniControl
     };
 
     private TableLayoutPanel tablo = null!;
-    private OzetKarti kartMusteri = null!;
-    private OzetKarti kartSupheli = null!;
-    private OzetKarti kartMevduat = null!;
-    private OzetKarti kartIslem = null!;
+    private OzetSeridi ozetSeridi = null!;
+    private KartPaneli kartAkis = null!;
+    private KartPaneli kartPasta = null!;
+    private KartPaneli kartSon = null!;
     private ChartControl akisGrafik = null!;
     private ChartControl pastaGrafik = null!;
     private DevExpress.XtraGrid.GridControl gridSon = null!;

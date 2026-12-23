@@ -30,6 +30,7 @@ partial class HesapDokumuControl
         onizleme = new DevExpress.XtraPrinting.Preview.DocumentViewer();
         pnlAlt = new PanelControl();
         btnPdf = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnPdf);
         btnExcel = new SimpleButton();
         ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();
         ((System.ComponentModel.ISupportInitialize)pnlAlt).BeginInit();

@@ -4,21 +4,21 @@ using BankaYonetim.Data;
 using BankaYonetim.Entities;
 using BankaYonetim.UI.Ekranlar;
 using BankaYonetim.UI.Ortak;
-using DevExpress.XtraBars;
 using DevExpress.XtraBars.Navigation;
-using DevExpress.XtraBars.Ribbon;
+using DevExpress.XtraEditors;
 
 namespace BankaYonetim.UI.Formlar;
 
 /// <summary>
-/// Uygulamanın ana penceresi: üstte Ribbon, solda menü (AccordionControl),
-/// ortada sekmeli içerik alanı (XtraTabbedMdiManager), altta durum çubuğu.
+/// Uygulamanın ana penceresi: solda lacivert menü (AccordionControl), üstte şube ile tema ve oturum
+/// düğmeleri (UstCubuk), ortada sekmeli içerik alanı (XtraTabbedMdiManager).
 /// </summary>
-public partial class AnaForm : RibbonForm
+public partial class AnaForm : XtraForm
 {
     private readonly BankaDbContext _baglam;
     private readonly Personel _personel;
     private readonly RiskServisi _risk;
+    private readonly MenuCizici _menu;
 
     /// <summary>Kullanıcı "Oturumu kapat"a bastıysa true; Program giriş ekranını yeniden açar.</summary>
     public bool OturumKapatildi { get; private set; }
@@ -42,8 +42,25 @@ public partial class AnaForm : RibbonForm
         acePersonel.Tag = "Personel";
         aceSubeler.Tag = "Şubeler";
 
+        _menu = new MenuCizici(accordion) { RozetliOge = aceSupheliIslemler };
+        MenuSimgeleriniVer();
         RolaGoreMenuyuAyarla();
-        DurumCubugunuDoldur();
+        KullaniciBilgileriniYaz();
+        IconOptions.SvgImage = Simgeler.Amblem(Tema.Menu.Secili);
+    }
+
+    private void MenuSimgeleriniVer()
+    {
+        _menu.SimgeVer(acePanel, Simgeler.Panel);
+        _menu.SimgeVer(aceMusteriler, Simgeler.Musteriler);
+        _menu.SimgeVer(aceHesaplar, Simgeler.Banka);
+        _menu.SimgeVer(aceParaIslemleri, Simgeler.ParaYatirCek);
+        _menu.SimgeVer(aceHavale, Simgeler.Havale);
+        _menu.SimgeVer(aceIslemGecmisi, Simgeler.Gecmis);
+        _menu.SimgeVer(aceDokum, Simgeler.Belge);
+        _menu.SimgeVer(aceSupheliIslemler, Simgeler.Uyari);
+        _menu.SimgeVer(acePersonel, Simgeler.Personel);
+        _menu.SimgeVer(aceSubeler, Simgeler.Sube);
     }
 
     /// <summary>Açılışta Panel'den sonra açılacak ekranın adı (yalnızca Debug "--ekran" argümanı için).</summary>
@@ -55,10 +72,21 @@ public partial class AnaForm : RibbonForm
         base.OnShown(e);
         EkranAc(acePanel);
 
-        var ogeler = new[] { aceMusteriler, aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceDokum, aceSupheliIslemler, acePersonel, aceSubeler };
-        var istenen = ogeler.FirstOrDefault(o => Equals(o.Tag, AcilisEkrani));
-        if (istenen is not null)
+        if (AcilisEkrani is not null && MenuOgesiBul(AcilisEkrani) is { } istenen)
             EkranAc(istenen);
+    }
+
+    private AccordionControlElement? MenuOgesiBul(string anahtar) =>
+        accordion.GetElements().FirstOrDefault(o => Equals(o.Tag, anahtar));
+
+    /// <summary>Sekme değişince menüde o ekran seçili görünür ve bekleyen şüpheli işlem sayısı tazelenir.</summary>
+    protected override void OnMdiChildActivate(EventArgs e)
+    {
+        base.OnMdiChildActivate(e);
+        if (_menu is null)
+            return;
+        var secili = ActiveMdiChild is IcerikFormu acik ? MenuOgesiBul(acik.Anahtar) : null;
+        _menu.Guncelle(secili, new PanelServisi(_baglam).Ozet().BekleyenSupheli);
     }
 
     /// <summary>Yönetim menüsü (personel ve şube ekranları) yalnızca Admin rolüne görünür.</summary>
@@ -67,14 +95,13 @@ public partial class AnaForm : RibbonForm
         aceGrupYonetim.Visible = _personel.AdminMi;
     }
 
-    private void DurumCubugunuDoldur()
+    private void KullaniciBilgileriniYaz()
     {
         if (_personel.Sube is null)
             _baglam.Entry(_personel).Reference(p => p.Sube).Load();
 
-        bsiKullanici.Caption = $"Kullanıcı: {_personel.AdSoyad} ({(_personel.AdminMi ? "Yönetici" : "Gişe")})";
-        bsiSube.Caption = $"Şube: {_personel.Sube?.Ad}";
-        bsiTarih.Caption = DateTime.Now.ToString("dd MMMM yyyy, dddd");
+        kullaniciKarti.Doldur(_personel.AdSoyad, _personel.AdminMi ? "Yönetici" : "Gişe personeli");
+        ustCubuk.SubeYaz(_personel.Sube?.Ad ?? "");
     }
 
     private void accordion_ElementClick(object? sender, ElementClickEventArgs e)
@@ -115,11 +142,11 @@ public partial class AnaForm : RibbonForm
         _ => new HazirlaniyorControl(anahtar)
     };
 
-    private void bbiOturumuKapat_ItemClick(object? sender, ItemClickEventArgs e)
+    private void ustCubuk_OturumuKapat(object? sender, EventArgs e)
     {
         OturumKapatildi = true;
         Close();
     }
 
-    private void bbiCikis_ItemClick(object? sender, ItemClickEventArgs e) => Close();
+    private void ustCubuk_Cikis(object? sender, EventArgs e) => Close();
 }
