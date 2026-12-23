@@ -38,6 +38,7 @@ public static class Cizim
     private const string Yazi = "Segoe UI", YariKalin = "Segoe UI Semibold";
     public static readonly Font SayfaBasligi = new(Yazi, 20F, FontStyle.Bold);
     public static readonly Font BuyukSayi = new(Yazi, 22F, FontStyle.Bold);
+    public static readonly Font OrtaSayi = new(Yazi, 17F, FontStyle.Bold);
     public static readonly Font UygulamaAdi = new(YariKalin, 13.5F);
     public static readonly Font KartBasligi = new(YariKalin, 12.5F);
     public static readonly Font MenuOgesi = new(Yazi, 11F);
@@ -84,6 +85,10 @@ public static class Cizim
         bicim |= ortala ? TextFormatFlags.HorizontalCenter : saga ? TextFormatFlags.Right : TextFormatFlags.Left;
         TextRenderer.DrawText(g, metin, yazi, alan, renk, bicim);
     }
+
+    /// <summary>Metin verilen genişliğe sığıyorsa büyük, sığmıyorsa küçük yazı tipini seçer.</summary>
+    public static Font Sigan(string metin, Font buyuk, Font kucuk, int genislik) =>
+        Genislik(metin, buyuk) <= genislik ? buyuk : kucuk;
 
     public static int Genislik(string metin, Font yazi) =>
         TextRenderer.MeasureText(metin, yazi, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;

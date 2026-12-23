@@ -66,7 +66,7 @@ partial class AnaForm
         accordion.GroupHeight = 42;
         accordion.ItemHeight = 46;
         accordion.Name = "accordion";
-        accordion.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.AutoCollapse;
+        accordion.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Touch;
         accordion.ShowGroupExpandButtons = false;
         accordion.ElementClick += accordion_ElementClick;
         Grup(aceGrupGenel, "Genel", acePanel, aceMusteriler);

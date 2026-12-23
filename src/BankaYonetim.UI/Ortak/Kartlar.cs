@@ -32,7 +32,7 @@ public class KartPaneli : TemaliKontrol
     {
         var r = Tema.Renkler;
         Cizim.Kart(g, ClientSize);
-        Cizim.Metin(g, Text, Cizim.KartBasligi, r.Metin, new Rectangle(24, 18, Width - 48, 28));
+        Cizim.Metin(g, Text, Cizim.Sigan(Text, Cizim.KartBasligi, Cizim.NormalKalin, Width - 48), r.Metin, new Rectangle(24, 18, Width - 48, 28));
         if (_not != "")
             Cizim.Metin(g, _not, Cizim.Normal, r.IkincilMetin, new Rectangle(Width / 2, 18, Width / 2 - 24, 28), saga: true);
 
@@ -84,15 +84,19 @@ public class OzetSeridi : TemaliKontrol
         Color degerRengi, Color simgeRengi, Color simgeZemini)
     {
         var r = Tema.Renkler;
-        int genislik = Width / 4, x = sira * genislik + 26;
+        int genislik = Width / 4;
+        bool dar = genislik < 230; // küçük ekran: simge çizilmez, yer yazıya kalır
+        int x = sira * genislik + (dar ? 16 : 26), yaziGenisligi = genislik - (dar ? 24 : 94);
         if (sira > 0)
         {
             using var ayrac = new Pen(r.Kenarlik);
             g.DrawLine(ayrac, sira * genislik, 24, sira * genislik, Height - 24);
         }
-        Cizim.Metin(g, baslik, Cizim.Normal, r.IkincilMetin, new Rectangle(x, 20, genislik - 100, 24));
-        Cizim.Metin(g, deger, Cizim.BuyukSayi, degerRengi, new Rectangle(x, 44, genislik - 94, 44));
-        Cizim.Metin(g, aciklama, Cizim.Normal, r.IkincilMetin, new Rectangle(x, 90, genislik - 40, 24));
+        Cizim.Metin(g, baslik, Cizim.Normal, r.IkincilMetin, new Rectangle(x, 20, yaziGenisligi, 24));
+        Cizim.Metin(g, deger, Cizim.Sigan(deger, Cizim.BuyukSayi, Cizim.OrtaSayi, yaziGenisligi), degerRengi, new Rectangle(x, 44, yaziGenisligi, 44));
+        Cizim.Metin(g, aciklama, Cizim.Normal, r.IkincilMetin, new Rectangle(x, 90, genislik - (dar ? 24 : 40), 24));
+        if (dar)
+            return;
         var kutu = new Rectangle((sira + 1) * genislik - 66, 24, 42, 42);
         Cizim.Doldur(g, kutu, 9, simgeZemini);
         g.DrawImage(Simgeler.Resim(simge, simgeRengi, 22), kutu.X + 10, kutu.Y + 10, 22, 22);

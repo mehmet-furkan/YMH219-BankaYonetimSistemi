@@ -23,6 +23,7 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
     public PanelEkraniControl(IPanelServisi panel, IIslemServisi islemler)
     {
         InitializeComponent();
+        pastaGrafik.SizeChanged += (_, _) => HalkaYazisiniAyarla();
         _panel = panel;
         _islemler = islemler;
         Tema.Degisti += GrafikleriBoya;
@@ -57,6 +58,13 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
     }
 
     /// <summary>Şube sayısı dörtten fazlaysa küçük şubeler "Diğer şubeler" diliminde toplanır.</summary>
+    /// <summary>Halkanın ortasındaki toplam, küçük ekranda sığmadığı için gizlenir.</summary>
+    private void HalkaYazisiniAyarla()
+    {
+        if (pastaGrafik.Series[0].View is DoughnutSeriesView halka)
+            halka.TotalLabel.Visible = Math.Min(pastaGrafik.Width, pastaGrafik.Height) >= 150;
+    }
+
     private void HalkayiDoldur(IReadOnlyList<SubeMevduati> subeler)
     {
         var dilimler = subeler.Count <= EnFazlaDilim
@@ -93,6 +101,7 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
         AlaniBoya(akisGrafik.Series[1], r.Cikis);
         if (pastaGrafik.Series[0].View is DoughnutSeriesView halka)
             halka.TotalLabel.TextColor = r.Metin;
+        HalkaYazisiniAyarla();
 
         if (akisGrafik.Diagram is not XYDiagram xy)
             return;
