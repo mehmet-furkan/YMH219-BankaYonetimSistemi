@@ -37,6 +37,7 @@ partial class HesapAcFormu
         spnIlkYatirma = new SpinEdit();
         lblBirim = new LabelControl();
         btnAc = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnAc);
         btnVazgec = new SimpleButton();
         SuspendLayout();
         //
@@ -101,7 +102,7 @@ partial class HesapAcFormu
         deVadeBitis.EditValueChanged += Onizleme_Degisti;
         lblOnizleme.Appearance.ForeColor = Color.SeaGreen;
         lblOnizleme.AutoSizeMode = LabelAutoSizeMode.None;
-        lblOnizleme.Location = new Point(12, 104);
+        lblOnizleme.Location = new Point(12, 107);
         lblOnizleme.Name = "lblOnizleme";
         lblOnizleme.Size = new Size(456, 36);
         lblOnizleme.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
@@ -120,8 +121,11 @@ partial class HesapAcFormu
         var lblKurNotu = new LabelControl
         {
             Text = "Gerçek kur verisi olmadığı için döviz hesabından TL hesaba havale yapılamaz.",
-            Location = new Point(12, 84)
+            Location = new Point(12, 80),
+            AutoSizeMode = LabelAutoSizeMode.None,
+            Size = new Size(456, 44)
         };
+        lblKurNotu.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
         lblKurNotu.Appearance.ForeColor = Color.Gray;
         grpDoviz.Controls.Add(lblKurNotu);
         //
@@ -193,10 +197,10 @@ partial class HesapAcFormu
         grup.TabIndex = sira;
     }
 
-    /// <summary>Gruba bir etiket + kutu satırı ekler (satır yüksekliği 32 piksel).</summary>
+    /// <summary>Gruba bir etiket + kutu satırı ekler (satır yüksekliği 36 piksel).</summary>
     private static void Satir(GroupControl grup, string etiket, BaseEdit kutu, int sira)
     {
-        int y = 36 + sira * 32;
+        int y = 36 + sira * 36;
         var lbl = new LabelControl { Text = etiket, Location = new Point(12, y + 4) };
         kutu.Location = new Point(140, y);
         kutu.Size = new Size(200, 24);

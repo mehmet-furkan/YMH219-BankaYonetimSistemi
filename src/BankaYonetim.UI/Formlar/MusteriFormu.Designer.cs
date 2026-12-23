@@ -35,6 +35,7 @@ partial class MusteriFormu
         memoAdres = new MemoEdit();
         lueSube = new LookUpEdit();
         btnKaydet = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnKaydet);
         btnVazgec = new SimpleButton();
         SuspendLayout();
         //
@@ -59,7 +60,7 @@ partial class MusteriFormu
         //
         grpBireysel.Location = new Point(12, 52);
         grpBireysel.Name = "grpBireysel";
-        grpBireysel.Size = new Size(480, 160);
+        grpBireysel.Size = new Size(480, 194);
         grpBireysel.Text = "Kişi bilgileri";
         grpBireysel.TabIndex = 1;
         Satir(grpBireysel, "Ad", txtAd, 0);
@@ -75,7 +76,7 @@ partial class MusteriFormu
         //
         grpKurumsal.Location = new Point(12, 52);
         grpKurumsal.Name = "grpKurumsal";
-        grpKurumsal.Size = new Size(480, 160);
+        grpKurumsal.Size = new Size(480, 194);
         grpKurumsal.Text = "Şirket bilgileri";
         grpKurumsal.TabIndex = 2;
         Satir(grpKurumsal, "Unvan", txtUnvan, 0);
@@ -85,9 +86,9 @@ partial class MusteriFormu
         //
         // grpIletisim (her iki tür için ortak alanlar)
         //
-        grpIletisim.Location = new Point(12, 220);
+        grpIletisim.Location = new Point(12, 254);
         grpIletisim.Name = "grpIletisim";
-        grpIletisim.Size = new Size(480, 196);
+        grpIletisim.Size = new Size(480, 222);
         grpIletisim.Text = "İletişim ve şube";
         grpIletisim.TabIndex = 3;
         Satir(grpIletisim, "Telefon", txtTelefon, 0);
@@ -105,7 +106,7 @@ partial class MusteriFormu
         //
         // Düğmeler
         //
-        btnKaydet.Location = new Point(292, 428);
+        btnKaydet.Location = new Point(292, 490);
         btnKaydet.Name = "btnKaydet";
         btnKaydet.Size = new Size(96, 30);
         btnKaydet.Text = "Kaydet";
@@ -113,7 +114,7 @@ partial class MusteriFormu
         btnKaydet.Click += btnKaydet_Click;
         btnVazgec.CausesValidation = false; // Vazgeç'e basınca doğrulama çalışmasın
         btnVazgec.DialogResult = DialogResult.Cancel;
-        btnVazgec.Location = new Point(396, 428);
+        btnVazgec.Location = new Point(396, 490);
         btnVazgec.Name = "btnVazgec";
         btnVazgec.Size = new Size(96, 30);
         btnVazgec.Text = "Vazgeç";
@@ -124,7 +125,7 @@ partial class MusteriFormu
         AcceptButton = btnKaydet;
         CancelButton = btnVazgec;
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(504, 472);
+        ClientSize = new Size(504, 534);
         Controls.Add(lblTur);
         Controls.Add(rgTur);
         Controls.Add(grpBireysel);
@@ -143,11 +144,11 @@ partial class MusteriFormu
         PerformLayout();
     }
 
-    /// <summary>Gruba bir etiket + kutu satırı ekler (satır yüksekliği 32 piksel; ekBosluk çok satırlı kutudan sonrası için).</summary>
+    /// <summary>Gruba bir etiket + kutu satırı ekler (satır yüksekliği 38 piksel; ekBosluk çok satırlı kutudan sonrası için).</summary>
     private static void Satir(GroupControl grup, string etiket, BaseEdit kutu, int sira, int ekBosluk = 0)
     {
-        int y = 36 + sira * 32 + ekBosluk;
-        var lbl = new LabelControl { Text = etiket, Location = new Point(12, y + 4) };
+        int y = 36 + sira * 38 + ekBosluk;
+        var lbl = new LabelControl { Text = etiket, Location = new Point(12, y + 7) };
         kutu.Location = new Point(140, y);
         kutu.Size = new Size(320, 24);
         kutu.TabIndex = sira;

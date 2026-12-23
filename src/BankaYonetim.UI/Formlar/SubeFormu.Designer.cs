@@ -21,6 +21,7 @@ partial class SubeFormu
         txtIl = new TextEdit();
         txtAdres = new TextEdit();
         btnKaydet = new SimpleButton();
+        BankaYonetim.UI.Ortak.Gorunum.Birincil(btnKaydet);
         btnVazgec = new SimpleButton();
         SuspendLayout();
         //

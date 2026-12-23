@@ -11,7 +11,7 @@ public static class Duzen
     public static void Satir(GroupControl grup, string etiket, Control kutu, int sira, int genislik = 320)
     {
         int y = 38 + sira * 36;
-        grup.Controls.Add(new LabelControl { Text = etiket, Location = new Point(16, y + 4) });
+        grup.Controls.Add(new LabelControl { Text = etiket, Location = new Point(16, y + 7) });
         kutu.Location = new Point(140, y);
         kutu.Size = new Size(genislik, 24);
         kutu.TabIndex = sira;
