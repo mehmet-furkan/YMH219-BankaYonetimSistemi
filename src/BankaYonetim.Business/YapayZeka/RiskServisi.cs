@@ -62,22 +62,24 @@ public class RiskServisi
         return sonuc;
     }
 
-    /// <summary>Henüz kaydedilmemiş yeni işlemin puanını ve nedenini yazar. Model hazır değilse puan 0 kalır.</summary>
-    public void Puanla(Islem islem, Hesap hesap)
+    /// <summary>Henüz kaydedilmemiş yeni işlemin puanını ve nedenini yazar. Puanlanamazsa puan 0 kalır ve false döner.</summary>
+    public bool Puanla(Islem islem, Hesap hesap)
     {
         if (_analizci is null)
-            return;
+            return false;
         try
         {
             var gecmis = _baglam.Islemler.AsNoTracking()
                 .Where(i => i.Hesap!.MusteriId == hesap.MusteriId && i.Hesap.ParaBirimi == hesap.ParaBirimi)
                 .ToList();
             SonucuYaz(islem, _analizci.Analiz(OzellikCikarici.Cikar(islem, gecmis, hesap.AcilisTarihi)));
+            return true;
         }
         catch (Exception hata)
         {
-            // Puanlama yardımcı bir özelliktir: başarısız olursa para işlemi yine de yapılır, puan 0 kalır.
+            // Program durmaz; puansız kalan gişe işlemi yönetici onayına yönlendirilir (IslemServisi).
             System.Diagnostics.Trace.TraceWarning($"İşlem puanlanamadı: {hata.Message}");
+            return false;
         }
     }
 

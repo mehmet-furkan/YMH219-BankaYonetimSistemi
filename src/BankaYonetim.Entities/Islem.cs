@@ -22,6 +22,10 @@ public class Islem : VarlikTabani
     public int PersonelId { get; set; }
     public Personel? Personel { get; set; }
 
+    /// <summary>Yönetici onayıyla yapıldıysa ilgili talep (havalede yalnızca giden kayıtta yazar).</summary>
+    public int? OnayTalebiId { get; set; }
+    public OnayTalebi? OnayTalebi { get; set; }
+
     /// <summary>Gün sonunun kendisinin oluşturduğu kayıt (faiz, vade aktarımı). Yapay zekâ bunları puanlamaz.</summary>
     public bool Otomatik { get; set; }
 

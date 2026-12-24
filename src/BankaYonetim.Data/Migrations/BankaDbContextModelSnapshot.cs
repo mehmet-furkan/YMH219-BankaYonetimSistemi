@@ -163,6 +163,9 @@ namespace BankaYonetim.Data.Migrations
                     b.Property<int?>("KarsiHesapId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("OnayTalebiId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("Otomatik")
                         .HasColumnType("INTEGER");
 
@@ -194,6 +197,9 @@ namespace BankaYonetim.Data.Migrations
                     b.HasIndex("HesapId");
 
                     b.HasIndex("KarsiHesapId");
+
+                    b.HasIndex("OnayTalebiId")
+                        .IsUnique();
 
                     b.HasIndex("PersonelId");
 
@@ -256,6 +262,81 @@ namespace BankaYonetim.Data.Migrations
                     b.HasDiscriminator<string>("Tip").HasValue("Musteri");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("BankaYonetim.Entities.OnayTalebi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Durum")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HesapId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("IstekZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("IsteyenId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KararNotu")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("KararVerenId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("KararZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("KarsiHesapId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Neden")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RiskNedeni")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RiskPuani")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Tutar")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Durum");
+
+                    b.HasIndex("HesapId");
+
+                    b.HasIndex("IsteyenId");
+
+                    b.HasIndex("KararVerenId");
+
+                    b.HasIndex("KarsiHesapId");
+
+                    b.ToTable("OnayTalepleri", (string)null);
                 });
 
             modelBuilder.Entity("BankaYonetim.Entities.Personel", b =>
@@ -472,6 +553,11 @@ namespace BankaYonetim.Data.Migrations
                         .HasForeignKey("KarsiHesapId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("BankaYonetim.Entities.OnayTalebi", "OnayTalebi")
+                        .WithMany()
+                        .HasForeignKey("OnayTalebiId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("BankaYonetim.Entities.Personel", "Personel")
                         .WithMany()
                         .HasForeignKey("PersonelId")
@@ -481,6 +567,8 @@ namespace BankaYonetim.Data.Migrations
                     b.Navigation("Hesap");
 
                     b.Navigation("KarsiHesap");
+
+                    b.Navigation("OnayTalebi");
 
                     b.Navigation("Personel");
                 });
@@ -494,6 +582,39 @@ namespace BankaYonetim.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Sube");
+                });
+
+            modelBuilder.Entity("BankaYonetim.Entities.OnayTalebi", b =>
+                {
+                    b.HasOne("BankaYonetim.Entities.Hesaplar.Hesap", "Hesap")
+                        .WithMany()
+                        .HasForeignKey("HesapId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BankaYonetim.Entities.Personel", "Isteyen")
+                        .WithMany()
+                        .HasForeignKey("IsteyenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BankaYonetim.Entities.Personel", "KararVeren")
+                        .WithMany()
+                        .HasForeignKey("KararVerenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BankaYonetim.Entities.Hesaplar.Hesap", "KarsiHesap")
+                        .WithMany()
+                        .HasForeignKey("KarsiHesapId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Hesap");
+
+                    b.Navigation("Isteyen");
+
+                    b.Navigation("KararVeren");
+
+                    b.Navigation("KarsiHesap");
                 });
 
             modelBuilder.Entity("BankaYonetim.Entities.Personel", b =>

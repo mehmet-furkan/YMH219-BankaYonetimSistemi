@@ -37,59 +37,106 @@ public class IslemServisi : IIslemServisi
     {
         _isGunu?.IslemeAcikOlmali();
         var hesap = HesapGetir(iban);
-        hesap.ParaYatir(tutar);
+        hesap.YatirmaDenetle(tutar);
         var islem = YeniIslem(hesap, IslemTuru.Yatirma, tutar, aciklama, personel);
+        hesap.ParaYatir(tutar);
+        Ekle(islem, hesap);
         Kaydet();
         return islem;
     }
 
     public Islem ParaCek(string iban, decimal tutar, string aciklama, Personel personel)
     {
-        _isGunu?.IslemeAcikOlmali();
-        var hesap = HesapGetir(iban);
-        var simdi = _saat();
-        Hesap.TutarDogrula(tutar);
-        GunlukLimitDenetle(hesap, tutar, simdi, personel);
-        hesap.ParaCek(tutar, simdi);
-        var islem = YeniIslem(hesap, IslemTuru.Cekme, tutar, aciklama, personel);
+        var islem = CekmeHazirla(HesapGetir(iban), tutar, aciklama, personel);
         Kaydet();
         return islem;
     }
 
     public (Islem Giden, Islem Gelen) Havale(string gonderenIban, string aliciIban, decimal tutar, string aciklama, Personel personel)
     {
-        _isGunu?.IslemeAcikOlmali();
         var gonderen = HesapGetir(gonderenIban);
         var alici = HesapGetir(aliciIban);
+        // Tek veritabanı işlemi: ya iki hesap birden güncellenir ya hiçbiri.
+        return _baglam.TekIslemde(() => HavaleHazirla(gonderen, alici, tutar, aciklama, personel));
+    }
+
+    /// <summary>
+    /// Onaylanan talebin işlemini hazırlar; kaydetmez. OnayServisi talebin durumuyla birlikte tek seferde kaydeder.
+    /// Bütün kurallar o anki duruma göre yeniden denetlenir; yönetici yalnızca talepte yazan nedenlere izin vermiş olur.
+    /// </summary>
+    internal void TalebiUygula(OnayTalebi talep)
+    {
+        var hesap = HesapGetir(talep.HesapId);
+        var isteyen = _baglam.Personeller.Find(talep.IsteyenId)!;
+        if (talep.Tur == TalepTuru.Cekme)
+            CekmeHazirla(hesap, talep.Tutar, talep.Aciklama, isteyen, talep);
+        else
+            HavaleHazirla(hesap, HesapGetir(talep.KarsiHesapId!.Value), talep.Tutar, talep.Aciklama, isteyen, talep);
+    }
+
+    private Islem CekmeHazirla(Hesap hesap, decimal tutar, string aciklama, Personel personel, OnayTalebi? talep = null)
+    {
+        _isGunu?.IslemeAcikOlmali();
+        hesap.CekimDenetle(tutar, _saat());
+        var islem = YeniIslem(hesap, IslemTuru.Cekme, tutar, aciklama, personel);
+        islem.OnayTalebiId = talep?.Id;
+        bool limitUstu = OnayDenetle(islem, hesap, personel, talep);
+
+        hesap.ParaCek(tutar, islem.Tarih);
+        Ekle(islem, hesap, limitUstu: limitUstu);
+        return islem;
+    }
+
+    private (Islem Giden, Islem Gelen) HavaleHazirla(Hesap gonderen, Hesap alici, decimal tutar, string aciklama,
+        Personel personel, OnayTalebi? talep = null)
+    {
+        _isGunu?.IslemeAcikOlmali();
         if (gonderen.Id == alici.Id)
             throw new GecersizGirdiException("Gönderen ve alıcı hesap aynı olamaz.");
         if (gonderen.ParaBirimi != alici.ParaBirimi)
             throw new GecersizGirdiException(
                 $"Farklı para birimli hesaplar arasında havale yapılamaz ({gonderen.ParaBirimi} → {alici.ParaBirimi}).");
+        gonderen.CekimDenetle(tutar, _saat());
+        alici.YatirmaDenetle(tutar);
 
-        var simdi = _saat();
-        Hesap.TutarDogrula(tutar);
-        GunlukLimitDenetle(gonderen, tutar, simdi, personel);
+        var giden = YeniIslem(gonderen, IslemTuru.GidenHavale, tutar, aciklama, personel, alici);
+        var gelen = YeniIslem(alici, IslemTuru.GelenHavale, tutar, aciklama, personel, gonderen);
+        giden.OnayTalebiId = talep?.Id;
+        bool limitUstu = OnayDenetle(giden, gonderen, personel, talep);
 
-        using var vtIslemi = _baglam.Database.BeginTransaction();
-        try
+        gonderen.ParaCek(tutar, giden.Tarih);
+        alici.ParaYatir(tutar);
+        Ekle(giden, gonderen, alici, limitUstu);
+        _baglam.Islemler.Add(gelen); // denetime tek satır, gönderen tarafı yazılır
+        return (giden, gelen);
+    }
+
+    /// <summary>
+    /// Gişe işlemi günlük limiti aşıyorsa, şüpheliyse ya da puanlanamadıysa işlemi durdurur (OnayGerekliException).
+    /// Yönetici bu engellere takılmaz. Limit aşılıyorsa true döner.
+    /// </summary>
+    private bool OnayDenetle(Islem islem, Hesap hesap, Personel personel, OnayTalebi? talep)
+    {
+        var neden = OnayNedeni.Yok;
+        decimal kalan = GunlukKalan(hesap, islem.Tarih);
+        if (islem.Tutar > kalan)
+            neden |= OnayNedeni.Limit;
+        if (_risk is not null && !_risk.Puanla(islem, hesap))
+            neden |= OnayNedeni.PuanYok;
+        if (islem.SupheliMi)
+            neden |= OnayNedeni.Risk;
+
+        var izinVerilen = talep?.Neden ?? OnayNedeni.Yok;
+        if (!personel.AdminMi && (neden & ~izinVerilen) != OnayNedeni.Yok)
         {
-            gonderen.ParaCek(tutar, simdi);   // önce gönderenden düşülür
-            alici.ParaYatir(tutar);           // alıcı kapalıysa burada hata çıkar; geri alma aşağıda
-
-            var giden = YeniIslem(gonderen, IslemTuru.GidenHavale, tutar, aciklama, personel, alici);
-            var gelen = YeniIslem(alici, IslemTuru.GelenHavale, tutar, aciklama, personel, gonderen);
-
-            _baglam.SaveChanges();
-            vtIslemi.Commit();
-            return (giden, gelen);
+            if (neden.HasFlag(OnayNedeni.Limit))
+                throw new LimitAsildiException(((VadesizHesap)hesap).GunlukLimit, Math.Max(0, kalan), neden, islem.RiskPuani, islem.RiskNedeni);
+            throw new OnayGerekliException(neden.HasFlag(OnayNedeni.Risk)
+                    ? $"Yapay zekâ bu işlemi şüpheli buldu (risk puanı {islem.RiskPuani}/100)."
+                    : "Yapay zekâ bu işlemi puanlayamadı.",
+                neden, islem.RiskPuani, islem.RiskNedeni);
         }
-        catch
-        {
-            vtIslemi.Rollback();
-            _baglam.BellektekiDegisiklikleriGeriAl();
-            throw;
-        }
+        return neden.HasFlag(OnayNedeni.Limit);
     }
 
     public IReadOnlyList<Islem> HesapDokumu(int hesapId) =>
@@ -186,13 +233,13 @@ public class IslemServisi : IIslemServisi
             .Select(k => k.Length <= 2 ? k : k[..2] + new string('*', k.Length - 2)));
 
     /// <summary>
-    /// Vadesiz hesapta bugün yapılan çekme + giden havale toplamı ile yeni tutar günlük limiti aşamaz.
-    /// Admin (şube müdürü) yetkisiyle yapılan işlemlerde limit uygulanmaz.
+    /// Vadesiz hesapta bugünkü çekme ve giden havalelerden sonra kalan günlük limit.
+    /// Vadeli ve döviz hesaplarında limit yoktur.
     /// </summary>
-    private void GunlukLimitDenetle(Hesap hesap, decimal tutar, DateTime simdi, Personel personel)
+    private decimal GunlukKalan(Hesap hesap, DateTime simdi)
     {
-        if (hesap is not VadesizHesap vadesiz || personel.AdminMi)
-            return;
+        if (hesap is not VadesizHesap vadesiz)
+            return decimal.MaxValue;
 
         var gunBasi = simdi.Date;
         var gunSonu = gunBasi.AddDays(1);
@@ -204,17 +251,18 @@ public class IslemServisi : IIslemServisi
             .Select(i => i.Tutar)
             .ToList()
             .Sum();
-
-        if (bugunku + tutar > vadesiz.GunlukLimit)
-            throw new LimitAsildiException(vadesiz.GunlukLimit, Math.Max(0, vadesiz.GunlukLimit - bugunku));
+        return vadesiz.GunlukLimit - bugunku;
     }
 
-    private Hesap HesapGetir(string iban)
+    internal Hesap HesapGetir(string iban)
     {
         string temiz = (iban ?? "").Replace(" ", "").ToUpperInvariant();
         return _baglam.Hesaplar.FirstOrDefault(h => h.Iban == temiz)
                ?? throw new GecersizGirdiException($"{iban} numaralı hesap bulunamadı.");
     }
+
+    private Hesap HesapGetir(int id) =>
+        _baglam.Hesaplar.Find(id) ?? throw new GecersizGirdiException("Hesap bulunamadı.");
 
     private Islem YeniIslem(Hesap hesap, IslemTuru tur, decimal tutar, string aciklama, Personel personel, Hesap? karsi = null)
     {
@@ -228,13 +276,19 @@ public class IslemServisi : IIslemServisi
             KarsiHesapId = karsi?.Id,
             PersonelId = personel.Id
         };
-        _risk?.Puanla(islem, hesap);
-        _baglam.Islemler.Add(islem);
-        // Havalenin iki kaydı vardır; denetime tek satır, gönderen tarafı yazılır.
-        if (tur != IslemTuru.GelenHavale)
-            _denetim?.Yaz(TurAdi(tur), $"{IbanYardimcisi.Bicimle(hesap.Iban)}" +
-                (karsi is null ? "" : $" → {IbanYardimcisi.Bicimle(karsi.Iban)}") + $", {tutar.ToString("N2", Tr)} {hesap.ParaBirimi}");
+        if (islem.GirisMi)
+            _risk?.Puanla(islem, hesap); // para çıkışını OnayDenetle puanlar
         return islem;
+    }
+
+    /// <summary>İşlemi ve denetim kaydını bağlama ekler; kaydetmez.</summary>
+    private void Ekle(Islem islem, Hesap hesap, Hesap? karsi = null, bool limitUstu = false)
+    {
+        _baglam.Islemler.Add(islem);
+        _denetim?.Yaz(TurAdi(islem.Tur), IbanYardimcisi.Bicimle(hesap.Iban) +
+            (karsi is null ? "" : $" → {IbanYardimcisi.Bicimle(karsi.Iban)}") +
+            $", {islem.Tutar.ToString("N2", Tr)} {hesap.ParaBirimi}" +
+            (limitUstu ? " (günlük limitin üstünde, yönetici yetkisiyle)" : ""));
     }
 
     private void Kaydet()

@@ -27,10 +27,24 @@ public class YetersizBakiyeException : BankaException
     }
 }
 
-public class LimitAsildiException : BankaException
+/// <summary>
+/// Gişenin tek başına yapamayacağı, yönetici onayı gereken işlem. Fırlatıldığında hiçbir bakiye değişmemiştir;
+/// ekran bu hatayı yakalayıp işlemi onaya göndermeyi önerir.
+/// </summary>
+public class OnayGerekliException : BankaException
 {
-    public LimitAsildiException(decimal limit, decimal kalan)
-        : base($"Günlük işlem limiti aşılıyor. Limit: {limit:N2}, bugün kalan: {kalan:N2}.") { }
+    public OnayNedeni Neden { get; }
+    public int RiskPuani { get; }
+    public string RiskNedeni { get; }
+
+    public OnayGerekliException(string mesaj, OnayNedeni neden, int riskPuani, string riskNedeni) : base(mesaj) =>
+        (Neden, RiskPuani, RiskNedeni) = (neden, riskPuani, riskNedeni);
+}
+
+public class LimitAsildiException : OnayGerekliException
+{
+    public LimitAsildiException(decimal limit, decimal kalan, OnayNedeni neden, int riskPuani, string riskNedeni)
+        : base($"Günlük işlem limiti aşılıyor. Limit: {limit:N2}, bugün kalan: {kalan:N2}.", neden, riskPuani, riskNedeni) { }
 }
 
 public class HesapKapaliException : BankaException

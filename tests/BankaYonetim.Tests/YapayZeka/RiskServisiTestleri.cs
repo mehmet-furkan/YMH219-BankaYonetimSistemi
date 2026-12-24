@@ -34,7 +34,7 @@ public class IslemPuanlamaTestleri : ServisTestTabani
         Simdi = Simdi.AddMinutes(10);
         var cekme = islemler.ParaCek(a.Iban, 1_000m, "", Gise);
         Simdi = Simdi.AddMinutes(10);
-        var (giden, _) = islemler.Havale(a.Iban, b.Iban, 20_000m, "", Gise);
+        var (giden, _) = islemler.Havale(a.Iban, b.Iban, 20_000m, "", Admin); // şüpheli işlemi gişe onaysız yapamaz
 
         using var taze = Vt.YeniBaglam();
         Assert.Equal(5, taze.Islemler.Find(cekme.Id)!.RiskPuani);
@@ -50,7 +50,7 @@ public class IslemPuanlamaTestleri : ServisTestTabani
     }
 }
 
-/// <summary>Puanlama hata verirse banka işlemi bundan etkilenmemeli.</summary>
+/// <summary>Puanlama hata verirse program durmaz: yönetici işlemi yapabilir (gişeninki onaya düşer, bkz. OnayServisiTestleri).</summary>
 public class PuanlamaHatasiTestleri : ServisTestTabani
 {
     private sealed class BozukAnalizci : IRiskAnalizcisi
@@ -65,7 +65,7 @@ public class PuanlamaHatasiTestleri : ServisTestTabani
         int musteri = new MusteriServisi(Baglam, Saat).Ekle(YeniBireysel()).Id;
         var a = hesaplar.VadesizAc(musteri, Gise, 1_000m);
 
-        var islem = new IslemServisi(Baglam, Saat, new RiskServisi(Baglam, new BozukAnalizci())).ParaCek(a.Iban, 400m, "", Gise);
+        var islem = new IslemServisi(Baglam, Saat, new RiskServisi(Baglam, new BozukAnalizci())).ParaCek(a.Iban, 400m, "", Admin);
 
         using var taze = Vt.YeniBaglam();
         Assert.Equal(600m, taze.Hesaplar.Find(a.Id)!.Bakiye);

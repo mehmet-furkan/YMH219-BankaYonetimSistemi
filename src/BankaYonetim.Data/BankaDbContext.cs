@@ -14,6 +14,7 @@ public class BankaDbContext : DbContext
     public DbSet<Musteri> Musteriler => Set<Musteri>();
     public DbSet<Hesap> Hesaplar => Set<Hesap>();
     public DbSet<Islem> Islemler => Set<Islem>();
+    public DbSet<OnayTalebi> OnayTalepleri => Set<OnayTalebi>();
     public DbSet<IsGunu> IsGunleri => Set<IsGunu>();
     public DbSet<DenetimKaydi> DenetimKayitlari => Set<DenetimKaydi>();
 
@@ -127,6 +128,27 @@ public class BankaDbContext : DbContext
                 .HasForeignKey(i => i.KarsiHesapId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(i => i.Personel).WithMany()
                 .HasForeignKey(i => i.PersonelId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Bir talep en fazla bir para hareketi doğurabilir; bunu veritabanı da garanti eder.
+        mb.Entity<Islem>().HasIndex(i => i.OnayTalebiId).IsUnique();
+        mb.Entity<Islem>().HasOne(i => i.OnayTalebi).WithMany()
+            .HasForeignKey(i => i.OnayTalebiId).OnDelete(DeleteBehavior.Restrict);
+
+        mb.Entity<OnayTalebi>(e =>
+        {
+            e.ToTable("OnayTalepleri");
+            e.Property(t => t.Tur).HasConversion<string>().HasMaxLength(10);
+            e.Property(t => t.Tutar).HasPrecision(18, 2);
+            e.Property(t => t.Aciklama).HasMaxLength(200);
+            e.Property(t => t.RiskNedeni).HasMaxLength(200);
+            e.Property(t => t.KararNotu).HasMaxLength(200);
+            e.Property(t => t.Durum).HasConversion<string>().HasMaxLength(12).IsConcurrencyToken();
+            e.HasIndex(t => t.Durum);
+            e.HasOne(t => t.Hesap).WithMany().HasForeignKey(t => t.HesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(t => t.KarsiHesap).WithMany().HasForeignKey(t => t.KarsiHesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(t => t.Isteyen).WithMany().HasForeignKey(t => t.IsteyenId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(t => t.KararVeren).WithMany().HasForeignKey(t => t.KararVerenId).OnDelete(DeleteBehavior.Restrict);
         });
 
         mb.Entity<IsGunu>(e =>
