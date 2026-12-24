@@ -1,5 +1,6 @@
 using BankaYonetim.Business;
 using BankaYonetim.Data;
+using BankaYonetim.Entities;
 using BankaYonetim.Entities.Hesaplar;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -33,12 +34,14 @@ public sealed class V1GecisTestleri : IDisposable
             INSERT INTO Hesaplar (Id, Iban, Bakiye, ParaBirimi, AcilisTarihi, Durum, MusteriId, Tip, VadeBitis, FaizOrani) VALUES
                 (1, 'V1', '10000.0', 'TRY', '2026-12-01 10:00:00', 'Aktif', 1, 'Vadeli', '2027-03-01 00:00:00', '0.4'),
                 (2, 'V2', '100000.0', 'TRY', '2026-12-01 10:00:00', 'Aktif', 1, 'Vadeli', '2027-03-01 00:00:00', '0.4'),
-                (3, 'V3', '5000.0', 'TRY', '2026-12-01 10:00:00', 'Aktif', 1, 'Vadeli', '2027-03-01 00:00:00', '0.4');
+                (3, 'V3', '5000.0', 'TRY', '2026-12-01 10:00:00', 'Aktif', 1, 'Vadeli', '2027-03-01 00:00:00', '0.4'),
+                (4, 'V4', '700.0', 'TRY', '2026-11-01 10:00:00', 'Aktif', 1, 'Vadeli', '2026-12-10 00:00:00', '0.4');
             INSERT INTO Islemler (Id, Tur, Tutar, Tarih, Aciklama, HesapId, PersonelId, RiskPuani, RiskNedeni, IncelemeDurumu) VALUES
                 (1, 'Yatirma', '10000.0', '2026-12-01 10:00:00', 'Hesap açılışı', 1, 1, 0, '', 'Bekliyor'),
                 (2, 'Yatirma', '10000.0', '2026-12-01 10:00:00', 'Hesap açılışı', 2, 1, 0, '', 'Bekliyor'),
                 (3, 'Yatirma', '90000.0', '2026-12-20 10:00:00', 'Ek para', 2, 1, 0, '', 'Bekliyor'),
-                (4, 'Yatirma', '5000.0', '2026-12-10 11:00:00', 'Sonradan', 3, 1, 0, '', 'Bekliyor');
+                (4, 'Yatirma', '5000.0', '2026-12-10 11:00:00', 'Sonradan', 3, 1, 0, '', 'Bekliyor'),
+                (5, 'Yatirma', '700.0', '2026-12-10 11:00:00', 'Vade günü', 4, 1, 0, '', 'Bekliyor');
             """);
     }
 
@@ -51,9 +54,16 @@ public sealed class V1GecisTestleri : IDisposable
 
         using var yeni = BankaDbContext.Olustur(Dosya);
         var h = yeni.Hesaplar.OfType<VadeliHesap>().OrderBy(x => x.Id).ToList();
-        Assert.Equal([10_000m, 100_000m, 5_000m], h.Select(x => x.Bakiye));
-        Assert.Equal([10_000m, 10_000m, 5_000m], h.Select(x => x.DonemAnaparasi));
-        Assert.Equal([false, true, false], h.Select(x => x.IncelemeGerekli)); // sonradan para eklenen hesap incelenecek
+        Assert.Equal([10_000m, 100_000m, 5_000m, 700m], h.Select(x => x.Bakiye));
+        Assert.Equal([10_000m, 10_000m, 5_000m, 700m], h.Select(x => x.DonemAnaparasi));
+        Assert.Equal([false, true, false, true], h.Select(x => x.IncelemeGerekli)); // ek para ya da vadeden sonra giren para
+        Assert.All(h, x => Assert.Equal(VadeTalimati.VadesizeAktar, x.Talimat)); // müşteri istemeden yeniden vadeye bağlanmaz
+
+        // Dönemi sıfır gün olan hesap incelendikten sonra faizsiz biçimde çekime açılır, sonsuz döngüye girmez.
+        h[3].IncelemeyiKapat();
+        h[3].Talimat = VadeTalimati.Yenile;
+        Assert.Equal(0m, h[3].VadeyiIsle(new DateTime(2026, 12, 25)).Net);
+        Assert.True(h[3].VadeIslendi);
         Assert.Null(h[0].DonemBaslangici);
         Assert.Equal(new DateTime(2026, 12, 10), h[2].DonemBaslangici!.Value.Date); // faiz paranın yattığı günden başlar
         Assert.Equal(new DateTime(2026, 12, 24), yeni.IsGunleri.Single().Tarih);
@@ -63,7 +73,7 @@ public sealed class V1GecisTestleri : IDisposable
         eski.Open();
         using var komut = eski.CreateCommand();
         komut.CommandText = "SELECT COUNT(*) FROM Islemler";
-        Assert.Equal(4L, komut.ExecuteScalar());
+        Assert.Equal(5L, komut.ExecuteScalar());
     }
 
     [Fact]

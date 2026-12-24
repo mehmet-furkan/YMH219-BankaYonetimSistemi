@@ -64,3 +64,10 @@ public class VadeIslenmediException : BankaException
     public VadeIslenmediException()
         : base("Hesabın vadesi doldu ama faizi henüz işlenmedi. Para, gün sonu çalıştırıldıktan sonra çekilebilir.") { }
 }
+
+/// <summary>Aynı kayıt bu sırada başka bir pencerede değiştirilmiş; eski bilgiyle işlem yapılmaz.</summary>
+public class KayitDegistiException : BankaException
+{
+    public KayitDegistiException()
+        : base("Bu kayıt başka bir pencerede değiştirilmiş. İşlem yapılmadı; ekranı yenileyip yeniden deneyin.") { }
+}

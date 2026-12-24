@@ -28,6 +28,7 @@ partial class HesapListesiControl
         btnYeni = new DevExpress.XtraEditors.SimpleButton();
         BankaYonetim.UI.Ortak.Gorunum.Birincil(btnYeni);
         btnKapat = new DevExpress.XtraEditors.SimpleButton();
+        btnTalimat = new DevExpress.XtraEditors.SimpleButton();
         lblIpucu = new DevExpress.XtraEditors.LabelControl();
         ((System.ComponentModel.ISupportInitialize)pnlUst).BeginInit();
         pnlUst.SuspendLayout();
@@ -128,6 +129,7 @@ partial class HesapListesiControl
             TarihSutunu(Sutun("VadeBitis", "Vade Sonu", 85)),
             SayiSutunu(Sutun("FaizYuzdesi", "Faiz %", 60)),
             SayiSutunu(Sutun("IslemisFaiz", "İşlemiş Faiz", 95)),
+            Sutun("Talimat", "Vade Talimatı", 100),
             SayiSutunu(Sutun("GunlukLimit", "Günlük Limit", 95)),
             Sutun("Durum", "Durum", 60),
         });
@@ -140,6 +142,7 @@ partial class HesapListesiControl
         pnlAlt.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
         pnlAlt.Controls.Add(btnYeni);
         pnlAlt.Controls.Add(btnKapat);
+        pnlAlt.Controls.Add(btnTalimat);
         pnlAlt.Controls.Add(lblIpucu);
         pnlAlt.Dock = DockStyle.Bottom;
         pnlAlt.Name = "pnlAlt";
@@ -148,8 +151,11 @@ partial class HesapListesiControl
         btnYeni.Click += btnYeni_Click;
         Dugme(btnKapat, "Hesabı kapat", 144, 5);
         btnKapat.Click += btnKapat_Click;
+        Dugme(btnTalimat, "Vade talimatını değiştir", 276, 6);
+        btnTalimat.Width = 170;
+        btnTalimat.Click += btnTalimat_Click;
         lblIpucu.Appearance.ForeColor = Color.Gray;
-        lblIpucu.Location = new Point(284, 18);
+        lblIpucu.Location = new Point(460, 18);
         lblIpucu.Name = "lblIpucu";
         lblIpucu.Text = "Bakiyesi sıfır olmayan hesap kapatılamaz. Yeni hesap, seçili satırın müşterisi için açılır.";
         //
@@ -217,5 +223,6 @@ partial class HesapListesiControl
     private DevExpress.XtraEditors.PanelControl pnlAlt = null!;
     private DevExpress.XtraEditors.SimpleButton btnYeni = null!;
     private DevExpress.XtraEditors.SimpleButton btnKapat = null!;
+    private DevExpress.XtraEditors.SimpleButton btnTalimat = null!;
     private DevExpress.XtraEditors.LabelControl lblIpucu = null!;
 }

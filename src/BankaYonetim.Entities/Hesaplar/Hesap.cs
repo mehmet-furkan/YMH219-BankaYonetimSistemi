@@ -75,6 +75,9 @@ public abstract class Hesap : VarlikTabani
     /// <summary>Gün sonunda hesaplanan faizi bakiyeye ekler; yalnızca hesap türünün kendisi çağırabilir.</summary>
     protected void FaizEkle(decimal netFaiz) => Bakiye += netFaiz;
 
+    /// <summary>Hesap şu an para girişine açık mı? (Kapalı ve vadeli hesaplara para eklenemez.)</summary>
+    public bool ParaGirebilirMi => AktifMi && YatirmaEngeli() is null;
+
     public void Kapat(DateTime tarih)
     {
         AktifOldugunuDenetle();

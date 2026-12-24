@@ -67,9 +67,9 @@ public class VadeliHesap : Hesap
         var faiz = FaizOnizle(DonemAnaparasi, FaizOrani, DonemBasi, VadeBitis);
         FaizEkle(faiz.Net);
 
-        if (Talimat == VadeTalimati.Yenile && Bakiye > 0)
+        int gunSayisi = (VadeBitis.Date - DonemBasi.Date).Days;
+        if (Talimat == VadeTalimati.Yenile && Bakiye > 0 && gunSayisi > 0)
         {
-            int gunSayisi = (VadeBitis.Date - DonemBasi.Date).Days;
             DonemAnaparasi = Bakiye;
             DonemBaslangici = gun.Date;
             VadeBitis = gun.Date.AddDays(gunSayisi);

@@ -35,7 +35,7 @@ public class MusteriServisi : IMusteriServisi
         musteri.Aktif = true;
         _depo.Ekle(musteri);
         _denetim?.Yaz("Müşteri eklendi", musteri.ToString());
-        _depo.Kaydet();
+        _baglam.KaydetYaDaGeriAl();
         return musteri;
     }
 
@@ -60,7 +60,7 @@ public class MusteriServisi : IMusteriServisi
         if (kayit.State == EntityState.Detached)
             _depo.Guncelle(musteri);
         _denetim?.Yaz("Müşteri güncellendi", musteri.ToString());
-        _depo.Kaydet();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     public void AktifeAl(int id)
@@ -68,7 +68,7 @@ public class MusteriServisi : IMusteriServisi
         var musteri = _depo.Bul(id) ?? throw new GecersizGirdiException("Müşteri bulunamadı.");
         musteri.Aktif = true;
         _denetim?.Yaz("Müşteri aktife alındı", musteri.ToString());
-        _depo.Kaydet();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     public IReadOnlyList<Sube> Subeler() =>
@@ -152,14 +152,14 @@ public class MusteriServisi : IMusteriServisi
         {
             _depo.Sil(musteri);
             _denetim?.Yaz("Müşteri silindi", musteri.ToString());
-            _depo.Kaydet();
+            _baglam.KaydetYaDaGeriAl();
             return SilmeSonucu.Silindi;
         }
 
         // Kapalı hesapların işlem geçmişi korunmalı; bu yüzden müşteri silinmez, pasife alınır.
         musteri.Aktif = false;
         _denetim?.Yaz("Müşteri pasife alındı", musteri.ToString());
-        _depo.Kaydet();
+        _baglam.KaydetYaDaGeriAl();
         return SilmeSonucu.PasifeAlindi;
     }
 

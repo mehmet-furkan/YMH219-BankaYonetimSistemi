@@ -51,4 +51,4 @@ public class IslemSatiri
 /// Havale formundaki alıcı önizlemesi: IBAN girilince hesabın kime ait olduğu gösterilir.
 /// Gerçek bankalardaki gibi ad maskelenir (ör. "Ay*** Yı****"); personel yine de yanlış hesabı fark eder.
 /// </summary>
-public record HesapOnizleme(string Iban, string MaskeliAd, string Tur, ParaBirimi ParaBirimi, bool Aktif, decimal Bakiye);
+public record HesapOnizleme(string Iban, string MaskeliAd, string Tur, ParaBirimi ParaBirimi, bool Aktif, decimal Bakiye, bool ParaGirebilir);

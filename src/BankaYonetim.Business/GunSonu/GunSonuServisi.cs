@@ -119,6 +119,6 @@ public class GunSonuServisi
         hesap.IncelemeyiKapat();
         _denetim.Yaz("Vadeli hesap incelendi",
             $"{IbanYardimcisi.Bicimle(hesap.Iban)}: faiz {hesap.DonemAnaparasi:N2} TL üzerinden ödenecek");
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
     }
 }

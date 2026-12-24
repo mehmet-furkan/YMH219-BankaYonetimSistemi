@@ -38,18 +38,19 @@ public class IslemServisi : IIslemServisi
         _isGunu?.IslemeAcikOlmali();
         var hesap = HesapGetir(iban);
         hesap.YatirmaDenetle(tutar);
-        var islem = YeniIslem(hesap, IslemTuru.Yatirma, tutar, aciklama, personel);
-        hesap.ParaYatir(tutar);
-        Ekle(islem, hesap);
-        Kaydet();
-        return islem;
+        return _baglam.TekIslemde(() =>
+        {
+            var islem = YeniIslem(hesap, IslemTuru.Yatirma, tutar, aciklama, personel);
+            hesap.ParaYatir(tutar);
+            Ekle(islem, hesap);
+            return islem;
+        });
     }
 
     public Islem ParaCek(string iban, decimal tutar, string aciklama, Personel personel)
     {
-        var islem = CekmeHazirla(HesapGetir(iban), tutar, aciklama, personel);
-        Kaydet();
-        return islem;
+        var hesap = HesapGetir(iban);
+        return _baglam.TekIslemde(() => CekmeHazirla(hesap, tutar, aciklama, personel));
     }
 
     public (Islem Giden, Islem Gelen) Havale(string gonderenIban, string aliciIban, decimal tutar, string aciklama, Personel personel)
@@ -213,7 +214,7 @@ public class IslemServisi : IIslemServisi
         if (hesap is null)
             return null;
         return new HesapOnizleme(IbanYardimcisi.Bicimle(hesap.Iban), AdiMaskele(hesap.Musteri?.GorunenAd ?? ""),
-            hesap.TurAdi, hesap.ParaBirimi, hesap.AktifMi, hesap.Bakiye);
+            hesap.TurAdi, hesap.ParaBirimi, hesap.AktifMi, hesap.Bakiye, hesap.ParaGirebilirMi);
     }
 
     /// <summary>İşlem türünün ekranda görünen Türkçe adı.</summary>
@@ -289,18 +290,5 @@ public class IslemServisi : IIslemServisi
             (karsi is null ? "" : $" → {IbanYardimcisi.Bicimle(karsi.Iban)}") +
             $", {islem.Tutar.ToString("N2", Tr)} {hesap.ParaBirimi}" +
             (limitUstu ? " (günlük limitin üstünde, yönetici yetkisiyle)" : ""));
-    }
-
-    private void Kaydet()
-    {
-        try
-        {
-            _baglam.SaveChanges();
-        }
-        catch
-        {
-            _baglam.BellektekiDegisiklikleriGeriAl();
-            throw;
-        }
     }
 }

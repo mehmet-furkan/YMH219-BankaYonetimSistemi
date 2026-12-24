@@ -51,7 +51,7 @@ public class SubeServisi : ISubeServisi
         var sube = new Sube { Ad = bilgi.Ad, Il = bilgi.Il, Adres = bilgi.Adres };
         _baglam.Subeler.Add(sube);
         _denetim?.Yaz("Şube eklendi", $"{sube.Ad} ({sube.Il})");
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
         return sube;
     }
 
@@ -61,7 +61,7 @@ public class SubeServisi : ISubeServisi
         bilgi = Dogrula(bilgi, id);
         (sube.Ad, sube.Il, sube.Adres) = (bilgi.Ad, bilgi.Il, bilgi.Adres);
         _denetim?.Yaz("Şube güncellendi", $"{sube.Ad} ({sube.Il})");
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     public void Sil(int id)
@@ -74,7 +74,7 @@ public class SubeServisi : ISubeServisi
                 $"{sube.Ad} silinemez: şubeye bağlı {personel} personel ve {musteri} müşteri var. Önce onları başka şubeye taşıyın.");
         _baglam.Subeler.Remove(sube);
         _denetim?.Yaz("Şube silindi", $"{sube.Ad} ({sube.Il})");
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     private Sube Getir(int id) =>

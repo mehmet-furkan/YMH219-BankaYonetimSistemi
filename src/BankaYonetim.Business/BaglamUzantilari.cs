@@ -1,4 +1,5 @@
 using BankaYonetim.Data;
+using BankaYonetim.Entities.Hatalar;
 using Microsoft.EntityFrameworkCore;
 
 namespace BankaYonetim.Business;
@@ -26,17 +27,38 @@ internal static class BaglamUzantilari
     /// </summary>
     public static T TekIslemde<T>(this BankaDbContext baglam, Func<T> yapilacakIs)
     {
-        using var vtIslemi = baglam.Database.BeginTransaction();
         try
         {
+            using var vtIslemi = baglam.Database.BeginTransaction();
             T sonuc = yapilacakIs();
-            baglam.SaveChanges();
+            // Nesneler ancak Commit başarılı olunca "kaydedildi" sayılır; Commit hata verirse aşağıda geri alınabilsinler.
+            baglam.SaveChanges(acceptAllChangesOnSuccess: false);
             vtIslemi.Commit();
+            baglam.ChangeTracker.AcceptAllChanges();
             return sonuc;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            baglam.BellektekiDegisiklikleriGeriAl();
+            throw new KayitDegistiException();
         }
         catch
         {
-            vtIslemi.Rollback();
+            // Commit edilmeyen işlemi "using" veritabanında geri almıştır; sıra bellekte.
+            baglam.BellektekiDegisiklikleriGeriAl();
+            throw;
+        }
+    }
+
+    /// <summary>Kaydeder; kaydedilemezse yarım kalan değişikliklerin sonraki kayda karışmaması için belleği de geri alır.</summary>
+    public static void KaydetYaDaGeriAl(this BankaDbContext baglam)
+    {
+        try
+        {
+            baglam.SaveChanges();
+        }
+        catch
+        {
             baglam.BellektekiDegisiklikleriGeriAl();
             throw;
         }

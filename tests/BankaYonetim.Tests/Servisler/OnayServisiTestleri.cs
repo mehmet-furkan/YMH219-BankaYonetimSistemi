@@ -147,4 +147,29 @@ public class OnayServisiTestleri : ServisTestTabani
         Assert.Throws<BankaException>(() => _onaylar.Onayla(talep.Id, Admin));
         Assert.Equal(100_000m, Bakiye(_a));
     }
+
+    [Fact]
+    public void AyniTalep_BeklerkenIkinciKezOlusturulamaz()
+    {
+        CekmeTalebi(30_000m);
+        Assert.Throws<BankaException>(() => CekmeTalebi(30_000m));
+        CekmeTalebi(31_000m); // farklı tutar ayrı bir istektir
+        Assert.Equal(2, _onaylar.BekleyenSayisi(Admin));
+    }
+
+    [Fact]
+    public void BakiyeBaskaPenceredeDegistiyse_EskiBakiyeyleOnaylanmaz()
+    {
+        var talep = CekmeTalebi(60_000m);
+        using (var diger = Vt.YeniBaglam()) // ikinci pencere 80.000 çeker, bu pencerenin belleği 100.000 sanır
+        {
+            diger.Hesaplar.Single(h => h.Iban == _a).ParaCek(80_000m, Simdi);
+            diger.SaveChanges();
+        }
+
+        Assert.Throws<KayitDegistiException>(() => _onaylar.Onayla(talep.Id, Admin));
+        Assert.Equal(20_000m, Bakiye(_a));
+        Assert.Equal(TalepDurumu.Gecersiz, _onaylar.Onayla(talep.Id, Admin)); // güncel bakiyeyle yeniden: yetersiz
+        Assert.Equal(20_000m, Bakiye(_a));
+    }
 }

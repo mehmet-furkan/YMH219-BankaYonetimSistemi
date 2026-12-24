@@ -58,10 +58,29 @@ public class HesapServisi : IHesapServisi
     public void Kapat(int hesapId)
     {
         var hesap = _baglam.Hesaplar.Find(hesapId) ?? throw new GecersizGirdiException("Hesap bulunamadı.");
-        hesap.Kapat(_saat());
-        _denetim?.Yaz("Hesap kapatıldı", $"{IbanYardimcisi.Bicimle(hesap.Iban)} ({hesap.TurAdi})");
-        _baglam.SaveChanges();
+        _baglam.TekIslemde(() =>
+        {
+            hesap.Kapat(_saat());
+            _denetim?.Yaz("Hesap kapatıldı", $"{IbanYardimcisi.Bicimle(hesap.Iban)} ({hesap.TurAdi})");
+            return hesap;
+        });
     }
+
+    public void TalimatDegistir(int hesapId, VadeTalimati talimat)
+    {
+        var hesap = _baglam.Hesaplar.Find(hesapId) as VadeliHesap ?? throw new GecersizGirdiException("Vadeli hesap bulunamadı.");
+        if (!hesap.AktifMi || hesap.VadeIslendi)
+            throw new BankaException("Vadesi işlenmiş ya da kapalı hesabın talimatı değiştirilemez.");
+        _baglam.TekIslemde(() =>
+        {
+            hesap.Talimat = talimat;
+            _denetim?.Yaz("Vade talimatı değişti", $"{IbanYardimcisi.Bicimle(hesap.Iban)}: {TalimatAdi(talimat)}");
+            return hesap;
+        });
+    }
+
+    public static string TalimatAdi(VadeTalimati talimat) =>
+        talimat == VadeTalimati.Yenile ? "Faiziyle yenile" : "Vadesize aktar";
 
     public Hesap? IbanIleBul(string iban)
     {
@@ -116,6 +135,8 @@ public class HesapServisi : IHesapServisi
                 VadeBitis = (h as VadeliHesap)?.VadeBitis,
                 FaizYuzdesi = (h as VadeliHesap)?.FaizOrani * 100m,
                 IslemisFaiz = (h as VadeliHesap)?.FaizHesapla(simdi),
+                Talimat = h is VadeliHesap v ? TalimatAdi(v.Talimat) : "",
+                TalimatDegisebilir = h is VadeliHesap { AktifMi: true, VadeIslendi: false },
                 GunlukLimit = (h as VadesizHesap)?.GunlukLimit
             })
             .ToList();
@@ -139,21 +160,22 @@ public class HesapServisi : IHesapServisi
         hesap.AcilisTarihi = simdi;
         hesap.Iban = IbanYardimcisi.Uret(BankaKodu, YeniHesapNo());
 
-        if (ilkYatirma > 0)
+        return _baglam.TekIslemde(() =>
         {
-            hesap.ParaYatir(ilkYatirma);
-            hesap.Islemler.Add(new Islem
+            if (ilkYatirma > 0)
             {
-                Tur = IslemTuru.Yatirma, Tutar = ilkYatirma, Tarih = simdi,
-                Aciklama = "Hesap açılışı", PersonelId = personel.Id
-            });
-        }
-
-        _baglam.Hesaplar.Add(hesap);
-        _denetim?.Yaz("Hesap açıldı", $"{IbanYardimcisi.Bicimle(hesap.Iban)} ({hesap.TurAdi}), {musteri}, " +
-            $"ilk yatırma {ilkYatirma.ToString("N2", Tr)} {hesap.ParaBirimi}");
-        _baglam.SaveChanges();
-        return hesap;
+                hesap.ParaYatir(ilkYatirma);
+                hesap.Islemler.Add(new Islem
+                {
+                    Tur = IslemTuru.Yatirma, Tutar = ilkYatirma, Tarih = simdi,
+                    Aciklama = "Hesap açılışı", PersonelId = personel.Id
+                });
+            }
+            _baglam.Hesaplar.Add(hesap);
+            _denetim?.Yaz("Hesap açıldı", $"{IbanYardimcisi.Bicimle(hesap.Iban)} ({hesap.TurAdi}), {musteri}, " +
+                $"ilk yatırma {ilkYatirma.ToString("N2", Tr)} {hesap.ParaBirimi}");
+            return hesap;
+        });
     }
 
     /// <summary>Bankamızın IBAN'larındaki 16 haneli hesap numaralarının en büyüğünün bir fazlası.</summary>

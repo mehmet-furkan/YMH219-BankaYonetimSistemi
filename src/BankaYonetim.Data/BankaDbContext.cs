@@ -98,7 +98,8 @@ public class BankaDbContext : DbContext
             e.Property<string>("Tip").HasMaxLength(10);
             e.Property(h => h.Iban).HasMaxLength(26).IsRequired();
             e.HasIndex(h => h.Iban).IsUnique();
-            e.Property(h => h.Bakiye).HasPrecision(18, 2);
+            e.Property(h => h.Bakiye).HasPrecision(18, 2)
+                .IsConcurrencyToken(); // bakiye başka pencerede değiştiyse eski bakiyenin üstüne yazılmaz
             e.Property(h => h.ParaBirimi).HasConversion<string>().HasMaxLength(3);
             e.Property(h => h.Durum).HasConversion<string>().HasMaxLength(10);
             e.HasOne(h => h.Musteri).WithMany(m => m.Hesaplar)

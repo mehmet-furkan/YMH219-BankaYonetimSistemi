@@ -64,7 +64,7 @@ public class SupheliIslemServisi(BankaDbContext baglam, IDenetim? denetim = null
             islem.IncelemeDurumu = durum;
         denetim?.Yaz("Şüpheli işlem incelendi", $"{islemler.Count} işlem \"{DurumAdi(durum)}\" olarak işaretlendi: " +
             string.Join(", ", islemler.Select(i => $"#{i.Id}")));
-        baglam.SaveChanges();
+        baglam.KaydetYaDaGeriAl();
     }
 
     private static string DurumAdi(IncelemeDurumu durum) => durum switch

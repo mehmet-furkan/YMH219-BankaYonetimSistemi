@@ -93,4 +93,37 @@ public class IsGunuVeDenetimTestleri : ServisTestTabani
         Assert.Equal("Hatalı giriş", kayit.Olay);
         Assert.DoesNotContain("Yanlis999", kayit.Aciklama);
     }
+
+    /// <summary>Denetim kaydı yazılamazsa para hareketi de yapılmamış olmalı.</summary>
+    private sealed class BozukDenetim : IDenetim
+    {
+        public void Yaz(string olay, string aciklama) => throw new InvalidOperationException("denetim yazılamadı");
+    }
+
+    [Fact]
+    public void DenetimYazilamazsa_ParaHareketiVeHesapAcilisiGeriAlinir()
+    {
+        var bozuk = new IslemServisi(Baglam, isGunu: _isGunu, denetim: new BozukDenetim());
+        Assert.Throws<InvalidOperationException>(() => bozuk.ParaYatir(_iban, 500m, "", Gise));
+        Assert.Throws<InvalidOperationException>(() => bozuk.ParaCek(_iban, 500m, "", Gise));
+        int musteri = Baglam.Musteriler.Single().Id;
+        Assert.Throws<InvalidOperationException>(() =>
+            new HesapServisi(Baglam, isGunu: _isGunu, denetim: new BozukDenetim()).VadesizAc(musteri, Gise, 700m));
+
+        _islemler.ParaYatir(_iban, 1m, "", Gise); // sonraki kayıt yarım kalanları taşımamalı
+        using var b = Vt.YeniBaglam();
+        Assert.Equal(1_001m, b.Hesaplar.Single().Bakiye);
+        Assert.Equal(2, b.Islemler.Count()); // açılış + son yatırma
+    }
+
+    [Fact]
+    public void VadeTalimati_Degistirilebilir()
+    {
+        var hesaplar = new HesapServisi(Baglam, isGunu: _isGunu, denetim: _denetim);
+        var v = hesaplar.VadeliAc(Baglam.Musteriler.Single().Id, Gise, Simdi.AddDays(30), 0.4m, 1_000m);
+        hesaplar.TalimatDegistir(v.Id, Entities.VadeTalimati.VadesizeAktar);
+        using var b = Vt.YeniBaglam();
+        Assert.Equal(Entities.VadeTalimati.VadesizeAktar, b.Hesaplar.OfType<Entities.Hesaplar.VadeliHesap>().Single().Talimat);
+        Assert.Contains(Kayitlar(), k => k.Olay == "Vade talimatı değişti");
+    }
 }

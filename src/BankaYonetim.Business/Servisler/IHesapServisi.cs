@@ -18,6 +18,9 @@ public interface IHesapServisi
     /// <summary>Bakiyesi sıfır olmayan hesap kapatılamaz (Hesap.Kapat reddeder).</summary>
     void Kapat(int hesapId);
 
+    /// <summary>Vadeli hesabın vade sonu talimatını değiştirir (yenile / vadesize aktar).</summary>
+    void TalimatDegistir(int hesapId, VadeTalimati talimat);
+
     Hesap? IbanIleBul(string iban);
 
     IReadOnlyList<Hesap> MusteriHesaplari(int musteriId);

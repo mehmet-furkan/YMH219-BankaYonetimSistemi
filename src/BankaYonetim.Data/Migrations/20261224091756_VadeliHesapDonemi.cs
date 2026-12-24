@@ -45,10 +45,12 @@ namespace BankaYonetim.Data.Migrations
                 nullable: true);
 
             // v1'deki vadeli hesaplar: dönem anaparası ilk giren tutardır. Hesap boş açılıp para sonradan
-            // yatırıldıysa faiz o günden başlar. Birden çok para girişi varsa yönetici incelemesine ayrılır.
+            // yatırıldıysa faiz o günden başlar. Birden çok para girişi varsa ya da para vadeden sonra girdiyse
+            // hesap yönetici incelemesine ayrılır. v1'de talimat yoktu: müşteri istemeden parası yeniden vadeye
+            // bağlanmasın diye "vadesize aktar" yazılır; talimat Hesaplar ekranından değiştirilebilir.
             migrationBuilder.Sql("""
                 UPDATE Hesaplar SET
-                    VadeTalimati = 'Yenile',
+                    VadeTalimati = 'VadesizeAktar',
                     VadeIslendi = 0,
                     DonemAnaparasi = COALESCE((SELECT i.Tutar FROM Islemler i
                         WHERE i.HesapId = Hesaplar.Id AND i.Tur IN ('Yatirma', 'GelenHavale')
@@ -59,7 +61,8 @@ namespace BankaYonetim.Data.Migrations
                           AND NOT EXISTS (SELECT 1 FROM Islemler o WHERE o.HesapId = Hesaplar.Id
                               AND o.Tur IN ('Yatirma', 'GelenHavale') AND o.Tarih < i.Tarih)
                         ORDER BY i.Id LIMIT 1),
-                    IncelemeGerekli = (SELECT COUNT(*) > 1 FROM Islemler i
+                    IncelemeGerekli = (SELECT COUNT(*) > 1
+                        OR COALESCE(MIN(substr(i.Tarih, 1, 10)) >= substr(Hesaplar.VadeBitis, 1, 10), 0) FROM Islemler i
                         WHERE i.HesapId = Hesaplar.Id AND i.Tur IN ('Yatirma', 'GelenHavale'))
                 WHERE Tip = 'Vadeli';
                 """);

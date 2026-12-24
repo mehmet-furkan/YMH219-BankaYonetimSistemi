@@ -53,6 +53,14 @@ public class OnayServisi
         OnayGerekliException gerekce)
     {
         _isGunu.IslemeAcikOlmali();
+        int? karsiId = karsi?.Id;
+        // SQLite decimal'i metin olarak sakladığı için tutar bellekte karşılaştırılır.
+        var ayni = _baglam.OnayTalepleri.AsNoTracking()
+            .Where(t => t.Durum == TalepDurumu.Bekliyor && t.Tur == tur && t.HesapId == hesap.Id && t.KarsiHesapId == karsiId)
+            .ToList().FirstOrDefault(t => t.Tutar == tutar);
+        if (ayni is not null)
+            throw new BankaException($"Aynı işlem için {ayni.Id} numaralı talep zaten onay bekliyor.");
+
         var talep = new OnayTalebi
         {
             Tur = tur, HesapId = hesap.Id, KarsiHesapId = karsi?.Id, Tutar = tutar, Aciklama = aciklama ?? "",
@@ -86,9 +94,9 @@ public class OnayServisi
                 return TalepDurumu.Onaylandi;
             });
         }
-        catch (DbUpdateException)
+        catch (KayitDegistiException)
         {
-            throw new BankaException("Talep başka bir pencerede karara bağlanmış.");
+            throw; // talep ya da bakiye bu sırada değişti: talep bekler, yönetici güncel bilgiyle yeniden dener
         }
         catch (OnayGerekliException yeni)
         {

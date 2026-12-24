@@ -50,7 +50,7 @@ public class KimlikServisi : IKimlikServisi
         if (personel.Id == 0) return;
         if (_baglam.Entry(personel).State == EntityState.Detached)
             _baglam.Personeller.Update(personel);
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     public Personel GirisYap(string kullaniciAdi, string parola)
@@ -80,7 +80,7 @@ public class KimlikServisi : IKimlikServisi
             if (personel is not null && _denetim is not null)
             {
                 _denetim.Yaz("Hatalı giriş", $"{personel.KullaniciAdi} için yanlış parola girildi");
-                _baglam.SaveChanges();
+                _baglam.KaydetYaDaGeriAl();
             }
             throw new BankaException(GenelHata); // kullanıcı yok ile parola yanlış aynı mesajı verir
         }

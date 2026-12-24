@@ -137,6 +137,12 @@ public class IslemServisiTestleri : ServisTestTabani
         var v = _hesaplar.VadeliAc(_musteriId, Gise, Simdi.AddMonths(1), 0.40m, 5_000m);
         Assert.Throws<VadeDolmadiException>(() => _islemler.ParaCek(v.Iban, 100m, "", Gise));
         Assert.IsType<VadeliHesap>(Baglam.Hesaplar.Find(v.Id));
+
+        // Vadeli hesaba havale de yapılamaz; ekran bunu IBAN yazılırken gösterir.
+        var a = _hesaplar.VadesizAc(_musteriId, Gise, 1_000m);
+        Assert.False(_islemler.HesapOnizle(v.Iban)!.ParaGirebilir);
+        Assert.Throws<BankaException>(() => _islemler.Havale(a.Iban, v.Iban, 100m, "", Gise));
+        Assert.Equal((1_000m, 5_000m), (DbBakiye(a.Id), DbBakiye(v.Id)));
     }
 
     [Fact]

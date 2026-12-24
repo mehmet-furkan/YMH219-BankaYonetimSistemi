@@ -24,6 +24,11 @@ public class HesapListesiSatiri
     /// <summary>Yalnızca vadeli hesapta dolu.</summary>
     public DateTime? VadeBitis { get; init; }
 
+    /// <summary>Vade sonu talimatı; vadeli olmayan hesapta boş.</summary>
+    public string Talimat { get; init; } = "";
+    public bool TalimatDegisebilir { get; init; }
+
+
     /// <summary>Yalnızca vadeli hesapta dolu; yüzde olarak (40 = %40).</summary>
     public decimal? FaizYuzdesi { get; init; }
 

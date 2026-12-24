@@ -62,7 +62,7 @@ public partial class HesapListesiControl : XtraUserControl
     private void gvHesaplar_FocusedRowChanged(object? sender, FocusedRowChangedEventArgs e) => DugmeleriAyarla();
 
     /// <summary>Yalnızca aktif hesap kapatılabilir; bakiye kuralını iş katmanı denetler.</summary>
-    private void DugmeleriAyarla() => btnKapat.Enabled = SeciliHesap is { Aktif: true };
+    private void DugmeleriAyarla() => (btnKapat.Enabled, btnTalimat.Enabled) = (SeciliHesap is { Aktif: true }, SeciliHesap is { TalimatDegisebilir: true });
 
     /// <summary>Yeni hesap penceresinde, listede seçili hesabın sahibi hazır seçili gelir.</summary>
     private void btnYeni_Click(object? sender, EventArgs e)
@@ -73,6 +73,29 @@ public partial class HesapListesiControl : XtraUserControl
             Yenile(hesap.Id);
             XtraMessageBox.Show(this, HesapAcFormu.Ozet(hesap), "Yeni hesap",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    /// <summary>Vadeli hesabın vade sonu talimatını diğer seçeneğe çevirir.</summary>
+    private void btnTalimat_Click(object? sender, EventArgs e)
+    {
+        if (SeciliHesap is not { TalimatDegisebilir: true } secili)
+            return;
+        var yeni = secili.Talimat == HesapServisi.TalimatAdi(VadeTalimati.Yenile) ? VadeTalimati.VadesizeAktar : VadeTalimati.Yenile;
+        var cevap = XtraMessageBox.Show(this,
+            $"{secili.Iban}\n{secili.MusteriNo} - {secili.MusteriAdi}\n\nVade sonu talimatı \"{secili.Talimat}\" yerine " +
+            $"\"{HesapServisi.TalimatAdi(yeni)}\" olsun mu?",
+            "Vade talimatı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+        if (cevap != DialogResult.Yes)
+            return;
+        try
+        {
+            _hesaplar.TalimatDegistir(secili.Id, yeni);
+            Yenile(secili.Id);
+        }
+        catch (BankaException hata)
+        {
+            XtraMessageBox.Show(this, hata.Message, "Talimat değiştirilemedi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 

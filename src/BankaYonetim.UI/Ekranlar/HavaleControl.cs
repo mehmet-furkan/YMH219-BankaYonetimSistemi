@@ -89,6 +89,8 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
             Yaz("IBAN geçerli ama bankamızda böyle bir hesap yok.", Kirmizi);
         else if (!onizleme.Aktif)
             Yaz($"{onizleme.MaskeliAd} - bu hesap kapalı, havale yapılamaz.", Kirmizi);
+        else if (!onizleme.ParaGirebilir)
+            Yaz($"{onizleme.MaskeliAd} - vadeli hesaba havale yapılamaz.", Kirmizi);
         else if (gonderen is not null && gonderen.Iban == onizleme.Iban)
             Yaz("Gönderen ve alıcı hesap aynı olamaz.", Kirmizi);
         else if (gonderen is not null && gonderen.ParaBirimi != onizleme.ParaBirimi.ToString())

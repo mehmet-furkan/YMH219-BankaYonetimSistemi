@@ -118,7 +118,8 @@ public class OrnekVeriYukleyici
                 var vadeli = new VadeliHesap
                 {
                     VadeBitis = vadeAcilis.Date.AddMonths(new[] { 3, 6, 12 }[_rnd.Next(3)]),
-                    FaizOrani = _rnd.Next(35, 46) / 100m
+                    FaizOrani = _rnd.Next(35, 46) / 100m,
+                    Talimat = i % 3 == 0 ? VadeTalimati.VadesizeAktar : VadeTalimati.Yenile
                 };
                 HesapAc(musteri, vadeli, vadeAcilis, Yuvarla(TutarSec(20_000, 300_000) * carpan, 1_000));
             }

@@ -71,7 +71,7 @@ public partial class PersonelServisi : IPersonelServisi
         _kimlik.ParolaBelirle(personel, parola); // kısa parolada hata verir, henüz bir şey eklenmemiştir
         _baglam.Personeller.Add(personel);
         _denetim?.Yaz("Personel eklendi", $"{personel.AdSoyad} ({personel.KullaniciAdi})");
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
         return personel;
     }
 
@@ -87,7 +87,7 @@ public partial class PersonelServisi : IPersonelServisi
         Aktar(bilgi, personel);
         _denetim?.Yaz("Personel güncellendi", $"{personel.AdSoyad} ({personel.KullaniciAdi})" +
             (string.IsNullOrEmpty(yeniParola) ? "" : ", parola yenilendi"));
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     public void AktiflikDegistir(int id, bool aktif)
@@ -101,7 +101,7 @@ public partial class PersonelServisi : IPersonelServisi
         }
         personel.Aktif = aktif;
         _denetim?.Yaz(aktif ? "Personel aktife alındı" : "Personel pasife alındı", $"{personel.AdSoyad} ({personel.KullaniciAdi})");
-        _baglam.SaveChanges();
+        _baglam.KaydetYaDaGeriAl();
     }
 
     /// <summary>En az bir aktif yönetici kalmalı; yoksa kimse personel ekleyemez.</summary>
