@@ -20,14 +20,18 @@ public class HesapServisi : IHesapServisi
     private readonly Func<DateTime> _saat;
     private readonly IIsGunu? _isGunu;
     private readonly IDenetim? _denetim;
+    private readonly IKasa? _kasa;
 
     /// <param name="isGunu">Verilirse işlemler açık iş gününe yazılır ve eski gün kapatılmadan hesap açılamaz.</param>
-    public HesapServisi(BankaDbContext baglam, Func<DateTime>? saat = null, IIsGunu? isGunu = null, IDenetim? denetim = null)
+    /// <param name="kasa">Verilirse açılışta yatırılan nakit, personelin kasasına da yazılır.</param>
+    public HesapServisi(BankaDbContext baglam, Func<DateTime>? saat = null, IIsGunu? isGunu = null, IDenetim? denetim = null,
+        IKasa? kasa = null)
     {
         _baglam = baglam;
         _isGunu = isGunu;
         _saat = saat ?? (isGunu is null ? () => DateTime.Now : isGunu.Simdi);
         _denetim = denetim;
+        _kasa = kasa;
     }
 
     public VadesizHesap VadesizAc(int musteriId, Personel personel, decimal ilkYatirma = 0, decimal gunlukLimit = 50_000m)
@@ -168,7 +172,8 @@ public class HesapServisi : IHesapServisi
                 hesap.Islemler.Add(new Islem
                 {
                     Tur = IslemTuru.Yatirma, Tutar = ilkYatirma, Tarih = simdi,
-                    Aciklama = "Hesap açılışı", PersonelId = personel.Id
+                    Aciklama = "Hesap açılışı", PersonelId = personel.Id,
+                    KasaOturumuId = _kasa?.Hareket(personel.Id, hesap.ParaBirimi, ilkYatirma, giris: true).Id
                 });
             }
             _baglam.Hesaplar.Add(hesap);

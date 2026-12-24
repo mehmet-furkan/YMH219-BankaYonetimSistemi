@@ -71,3 +71,9 @@ public class KayitDegistiException : BankaException
     public KayitDegistiException()
         : base("Bu kayıt başka bir pencerede değiştirilmiş. İşlem yapılmadı; ekranı yenileyip yeniden deneyin.") { }
 }
+
+/// <summary>Nakit işlemin kasa yüzünden yapılamadığı durumlar (kasa kapalı ya da kasadaki para yetmiyor).</summary>
+public class KasaException : BankaException
+{
+    public KasaException(string mesaj) : base(mesaj) { }
+}

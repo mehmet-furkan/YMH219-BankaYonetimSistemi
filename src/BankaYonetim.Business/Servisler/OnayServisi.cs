@@ -98,6 +98,10 @@ public class OnayServisi
         {
             throw; // talep ya da bakiye bu sırada değişti: talep bekler, yönetici güncel bilgiyle yeniden dener
         }
+        catch (KasaException)
+        {
+            throw; // gişenin kasası kapalı ya da parası yetersiz: kasa hazır olunca aynı talep onaylanabilir
+        }
         catch (OnayGerekliException yeni)
         {
             _baglam.TekIslemde(() =>

@@ -14,6 +14,7 @@ public class BankaDbContext : DbContext
     public DbSet<Musteri> Musteriler => Set<Musteri>();
     public DbSet<Hesap> Hesaplar => Set<Hesap>();
     public DbSet<Islem> Islemler => Set<Islem>();
+    public DbSet<KasaOturumu> KasaOturumlari => Set<KasaOturumu>();
     public DbSet<OnayTalebi> OnayTalepleri => Set<OnayTalebi>();
     public DbSet<IsGunu> IsGunleri => Set<IsGunu>();
     public DbSet<DenetimKaydi> DenetimKayitlari => Set<DenetimKaydi>();
@@ -135,6 +136,32 @@ public class BankaDbContext : DbContext
         mb.Entity<Islem>().HasIndex(i => i.OnayTalebiId).IsUnique();
         mb.Entity<Islem>().HasOne(i => i.OnayTalebi).WithMany()
             .HasForeignKey(i => i.OnayTalebiId).OnDelete(DeleteBehavior.Restrict);
+
+        mb.Entity<Islem>().HasOne(i => i.KasaOturumu).WithMany()
+            .HasForeignKey(i => i.KasaOturumuId).OnDelete(DeleteBehavior.Restrict);
+
+        mb.Entity<KasaOturumu>(e =>
+        {
+            e.ToTable("KasaOturumlari");
+            e.Property(k => k.Acik).IsConcurrencyToken();
+            e.Property(k => k.FarkAciklamasi).HasMaxLength(200);
+            e.HasIndex(k => k.IsTarihi);
+            // Bir personelin aynı anda yalnızca bir açık kasası olabilir.
+            e.HasIndex(k => k.PersonelId).IsUnique().HasFilter("\"Acik\" = 1");
+            e.HasOne(k => k.Personel).WithMany().HasForeignKey(k => k.PersonelId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(k => k.Kapatan).WithMany().HasForeignKey(k => k.KapatanId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(k => k.Bakiyeler).WithOne().HasForeignKey(b => b.KasaOturumuId).OnDelete(DeleteBehavior.Cascade);
+        });
+        mb.Entity<KasaBakiyesi>(e =>
+        {
+            e.ToTable("KasaBakiyeleri");
+            e.Property(b => b.ParaBirimi).HasConversion<string>().HasMaxLength(3);
+            e.HasIndex(b => new { b.KasaOturumuId, b.ParaBirimi }).IsUnique();
+            e.Property(b => b.Acilis).HasPrecision(18, 2);
+            e.Property(b => b.Giris).HasPrecision(18, 2).IsConcurrencyToken();
+            e.Property(b => b.Cikis).HasPrecision(18, 2).IsConcurrencyToken();
+            e.Property(b => b.Sayilan).HasPrecision(18, 2);
+        });
 
         mb.Entity<OnayTalebi>(e =>
         {

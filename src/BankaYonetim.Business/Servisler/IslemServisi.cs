@@ -19,18 +19,21 @@ public class IslemServisi : IIslemServisi
     private readonly RiskServisi? _risk;
     private readonly IIsGunu? _isGunu;
     private readonly IDenetim? _denetim;
+    private readonly IKasa? _kasa;
 
     /// <param name="saat">Şimdiki zamanı veren fonksiyon. Testlerde sabit bir tarih verilebilsin diye dışarıdan alınır.</param>
     /// <param name="risk">Yeni işlemleri puanlayan yapay zekâ servisi. Verilmezse işlemler puansız (0) kaydedilir.</param>
     /// <param name="isGunu">Verilirse işlemler açık iş gününe yazılır ve eski gün kapatılmadan işlem yapılamaz.</param>
+    /// <param name="kasa">Verilirse yatırma ve çekme, işlemi yapan personelin açık kasasına da yazılır.</param>
     public IslemServisi(BankaDbContext baglam, Func<DateTime>? saat = null, RiskServisi? risk = null,
-        IIsGunu? isGunu = null, IDenetim? denetim = null)
+        IIsGunu? isGunu = null, IDenetim? denetim = null, IKasa? kasa = null)
     {
         _baglam = baglam;
         _isGunu = isGunu;
         _saat = saat ?? (isGunu is null ? () => DateTime.Now : isGunu.Simdi);
         _risk = risk;
         _denetim = denetim;
+        _kasa = kasa;
     }
 
     public Islem ParaYatir(string iban, decimal tutar, string aciklama, Personel personel)
@@ -42,6 +45,7 @@ public class IslemServisi : IIslemServisi
         {
             var islem = YeniIslem(hesap, IslemTuru.Yatirma, tutar, aciklama, personel);
             hesap.ParaYatir(tutar);
+            KasayaYaz(islem, hesap);
             Ekle(islem, hesap);
             return islem;
         });
@@ -84,6 +88,7 @@ public class IslemServisi : IIslemServisi
         bool limitUstu = OnayDenetle(islem, hesap, personel, talep);
 
         hesap.ParaCek(tutar, islem.Tarih);
+        KasayaYaz(islem, hesap);
         Ekle(islem, hesap, limitUstu: limitUstu);
         return islem;
     }
@@ -281,6 +286,10 @@ public class IslemServisi : IIslemServisi
             _risk?.Puanla(islem, hesap); // para çıkışını OnayDenetle puanlar
         return islem;
     }
+
+    /// <summary>Nakit işlemi personelin kasasına yazar: yatırma kasaya girer, çekme kasadan çıkar.</summary>
+    private void KasayaYaz(Islem islem, Hesap hesap) =>
+        islem.KasaOturumuId = _kasa?.Hareket(islem.PersonelId, hesap.ParaBirimi, islem.Tutar, islem.GirisMi).Id;
 
     /// <summary>İşlemi ve denetim kaydını bağlama ekler; kaydetmez.</summary>
     private void Ekle(Islem islem, Hesap hesap, Hesap? karsi = null, bool limitUstu = false)

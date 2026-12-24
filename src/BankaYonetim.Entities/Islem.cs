@@ -26,6 +26,10 @@ public class Islem : VarlikTabani
     public int? OnayTalebiId { get; set; }
     public OnayTalebi? OnayTalebi { get; set; }
 
+    /// <summary>Nakit işlemin yapıldığı kasa; havale ve faiz gibi nakitsiz işlemlerde boştur.</summary>
+    public int? KasaOturumuId { get; set; }
+    public KasaOturumu? KasaOturumu { get; set; }
+
     /// <summary>Gün sonunun kendisinin oluşturduğu kayıt (faiz, vade aktarımı). Yapay zekâ bunları puanlamaz.</summary>
     public bool Otomatik { get; set; }
 
