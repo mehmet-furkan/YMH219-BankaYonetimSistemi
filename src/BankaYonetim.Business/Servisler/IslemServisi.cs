@@ -17,18 +17,25 @@ public class IslemServisi : IIslemServisi
     private readonly BankaDbContext _baglam;
     private readonly Func<DateTime> _saat;
     private readonly RiskServisi? _risk;
+    private readonly IIsGunu? _isGunu;
+    private readonly IDenetim? _denetim;
 
     /// <param name="saat">Şimdiki zamanı veren fonksiyon. Testlerde sabit bir tarih verilebilsin diye dışarıdan alınır.</param>
     /// <param name="risk">Yeni işlemleri puanlayan yapay zekâ servisi. Verilmezse işlemler puansız (0) kaydedilir.</param>
-    public IslemServisi(BankaDbContext baglam, Func<DateTime>? saat = null, RiskServisi? risk = null)
+    /// <param name="isGunu">Verilirse işlemler açık iş gününe yazılır ve eski gün kapatılmadan işlem yapılamaz.</param>
+    public IslemServisi(BankaDbContext baglam, Func<DateTime>? saat = null, RiskServisi? risk = null,
+        IIsGunu? isGunu = null, IDenetim? denetim = null)
     {
         _baglam = baglam;
-        _saat = saat ?? (() => DateTime.Now);
+        _isGunu = isGunu;
+        _saat = saat ?? (isGunu is null ? () => DateTime.Now : isGunu.Simdi);
         _risk = risk;
+        _denetim = denetim;
     }
 
     public Islem ParaYatir(string iban, decimal tutar, string aciklama, Personel personel)
     {
+        _isGunu?.IslemeAcikOlmali();
         var hesap = HesapGetir(iban);
         hesap.ParaYatir(tutar);
         var islem = YeniIslem(hesap, IslemTuru.Yatirma, tutar, aciklama, personel);
@@ -38,6 +45,7 @@ public class IslemServisi : IIslemServisi
 
     public Islem ParaCek(string iban, decimal tutar, string aciklama, Personel personel)
     {
+        _isGunu?.IslemeAcikOlmali();
         var hesap = HesapGetir(iban);
         var simdi = _saat();
         Hesap.TutarDogrula(tutar);
@@ -50,6 +58,7 @@ public class IslemServisi : IIslemServisi
 
     public (Islem Giden, Islem Gelen) Havale(string gonderenIban, string aliciIban, decimal tutar, string aciklama, Personel personel)
     {
+        _isGunu?.IslemeAcikOlmali();
         var gonderen = HesapGetir(gonderenIban);
         var alici = HesapGetir(aliciIban);
         if (gonderen.Id == alici.Id)
@@ -78,7 +87,7 @@ public class IslemServisi : IIslemServisi
         catch
         {
             vtIslemi.Rollback();
-            BellektekiDegisiklikleriGeriAl();
+            _baglam.BellektekiDegisiklikleriGeriAl();
             throw;
         }
     }
@@ -221,6 +230,10 @@ public class IslemServisi : IIslemServisi
         };
         _risk?.Puanla(islem, hesap);
         _baglam.Islemler.Add(islem);
+        // Havalenin iki kaydı vardır; denetime tek satır, gönderen tarafı yazılır.
+        if (tur != IslemTuru.GelenHavale)
+            _denetim?.Yaz(TurAdi(tur), $"{IbanYardimcisi.Bicimle(hesap.Iban)}" +
+                (karsi is null ? "" : $" → {IbanYardimcisi.Bicimle(karsi.Iban)}") + $", {tutar.ToString("N2", Tr)} {hesap.ParaBirimi}");
         return islem;
     }
 
@@ -232,23 +245,8 @@ public class IslemServisi : IIslemServisi
         }
         catch
         {
-            BellektekiDegisiklikleriGeriAl();
+            _baglam.BellektekiDegisiklikleriGeriAl();
             throw;
-        }
-    }
-
-    /// <summary>
-    /// Veritabanı geri alındıktan sonra bellekteki nesneleri de eski haline getirir;
-    /// yoksa bir sonraki SaveChanges yarım kalmış bakiyeyi yanlışlıkla kaydedebilirdi.
-    /// </summary>
-    private void BellektekiDegisiklikleriGeriAl()
-    {
-        foreach (var kayit in _baglam.ChangeTracker.Entries().ToList())
-        {
-            if (kayit.State == EntityState.Added)
-                kayit.State = EntityState.Detached;
-            else if (kayit.State == EntityState.Modified)
-                kayit.Reload();
         }
     }
 }

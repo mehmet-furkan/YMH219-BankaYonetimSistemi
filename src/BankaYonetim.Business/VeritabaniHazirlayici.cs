@@ -16,10 +16,14 @@ public static class VeritabaniHazirlayici
     {
         baglam.Database.Migrate();
         if (!OrnekVeriYukleyici.BosMu(baglam))
+        {
+            IsGunuServisi.IlkGunuAc(baglam, bugun ?? DateTime.Now); // v1'den gelen veritabanında iş günü yoktur
             return false;
+        }
 
         var kimlik = new KimlikServisi(baglam);
         OrnekVeriYukleyici.Yukle(baglam, kimlik.ParolaBelirle, bugun ?? DateTime.Now);
+        IsGunuServisi.IlkGunuAc(baglam, bugun ?? DateTime.Now);
         return true;
     }
 }

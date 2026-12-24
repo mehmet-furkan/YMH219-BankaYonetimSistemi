@@ -17,6 +17,40 @@ namespace BankaYonetim.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
+            modelBuilder.Entity("BankaYonetim.Entities.DenetimKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("IsTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Olay")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PersonelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Zaman")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsTarihi");
+
+                    b.HasIndex("PersonelId");
+
+                    b.ToTable("DenetimKayitlari", (string)null);
+                });
+
             modelBuilder.Entity("BankaYonetim.Entities.Hesaplar.Hesap", b =>
                 {
                     b.Property<int>("Id")
@@ -68,6 +102,40 @@ namespace BankaYonetim.Data.Migrations
                     b.HasDiscriminator<string>("Tip").HasValue("Hesap");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("BankaYonetim.Entities.IsGunu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Acik")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("KapanisZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("KapatanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ozet")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KapatanId");
+
+                    b.HasIndex("Tarih")
+                        .IsUnique();
+
+                    b.ToTable("IsGunleri", (string)null);
                 });
 
             modelBuilder.Entity("BankaYonetim.Entities.Islem", b =>
@@ -338,6 +406,16 @@ namespace BankaYonetim.Data.Migrations
                     b.HasDiscriminator().HasValue("Kurumsal");
                 });
 
+            modelBuilder.Entity("BankaYonetim.Entities.DenetimKaydi", b =>
+                {
+                    b.HasOne("BankaYonetim.Entities.Personel", "Personel")
+                        .WithMany()
+                        .HasForeignKey("PersonelId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Personel");
+                });
+
             modelBuilder.Entity("BankaYonetim.Entities.Hesaplar.Hesap", b =>
                 {
                     b.HasOne("BankaYonetim.Entities.Musteriler.Musteri", "Musteri")
@@ -347,6 +425,16 @@ namespace BankaYonetim.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Musteri");
+                });
+
+            modelBuilder.Entity("BankaYonetim.Entities.IsGunu", b =>
+                {
+                    b.HasOne("BankaYonetim.Entities.Personel", "Kapatan")
+                        .WithMany()
+                        .HasForeignKey("KapatanId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Kapatan");
                 });
 
             modelBuilder.Entity("BankaYonetim.Entities.Islem", b =>

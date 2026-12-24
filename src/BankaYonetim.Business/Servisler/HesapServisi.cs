@@ -18,11 +18,16 @@ public class HesapServisi : IHesapServisi
 
     private readonly BankaDbContext _baglam;
     private readonly Func<DateTime> _saat;
+    private readonly IIsGunu? _isGunu;
+    private readonly IDenetim? _denetim;
 
-    public HesapServisi(BankaDbContext baglam, Func<DateTime>? saat = null)
+    /// <param name="isGunu">Verilirse işlemler açık iş gününe yazılır ve eski gün kapatılmadan hesap açılamaz.</param>
+    public HesapServisi(BankaDbContext baglam, Func<DateTime>? saat = null, IIsGunu? isGunu = null, IDenetim? denetim = null)
     {
         _baglam = baglam;
-        _saat = saat ?? (() => DateTime.Now);
+        _isGunu = isGunu;
+        _saat = saat ?? (isGunu is null ? () => DateTime.Now : isGunu.Simdi);
+        _denetim = denetim;
     }
 
     public VadesizHesap VadesizAc(int musteriId, Personel personel, decimal ilkYatirma = 0, decimal gunlukLimit = 50_000m)
@@ -51,6 +56,7 @@ public class HesapServisi : IHesapServisi
     {
         var hesap = _baglam.Hesaplar.Find(hesapId) ?? throw new GecersizGirdiException("Hesap bulunamadı.");
         hesap.Kapat(_saat());
+        _denetim?.Yaz("Hesap kapatıldı", $"{IbanYardimcisi.Bicimle(hesap.Iban)} ({hesap.TurAdi})");
         _baglam.SaveChanges();
     }
 
@@ -118,6 +124,7 @@ public class HesapServisi : IHesapServisi
     /// <summary>Bütün hesap türleri için ortak açılış adımları (generic: T hangi hesap türüyse o döner).</summary>
     private T Ac<T>(T hesap, int musteriId, Personel personel, decimal ilkYatirma) where T : Hesap
     {
+        _isGunu?.IslemeAcikOlmali();
         var musteri = _baglam.Musteriler.Find(musteriId) ?? throw new GecersizGirdiException("Müşteri bulunamadı.");
         if (!musteri.Aktif)
             throw new BankaException("Pasif müşteriye hesap açılamaz.");
@@ -140,6 +147,8 @@ public class HesapServisi : IHesapServisi
         }
 
         _baglam.Hesaplar.Add(hesap);
+        _denetim?.Yaz("Hesap açıldı", $"{IbanYardimcisi.Bicimle(hesap.Iban)} ({hesap.TurAdi}), {musteri}, " +
+            $"ilk yatırma {ilkYatirma.ToString("N2", Tr)} {hesap.ParaBirimi}");
         _baglam.SaveChanges();
         return hesap;
     }

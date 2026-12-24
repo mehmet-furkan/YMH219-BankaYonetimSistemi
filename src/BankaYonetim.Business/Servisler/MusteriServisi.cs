@@ -17,12 +17,14 @@ public class MusteriServisi : IMusteriServisi
     private readonly BankaDbContext _baglam;
     private readonly IRepository<Musteri> _depo;
     private readonly Func<DateTime> _saat;
+    private readonly IDenetim? _denetim;
 
-    public MusteriServisi(BankaDbContext baglam, Func<DateTime>? saat = null)
+    public MusteriServisi(BankaDbContext baglam, Func<DateTime>? saat = null, IDenetim? denetim = null)
     {
         _baglam = baglam;
         _depo = new Repository<Musteri>(baglam);
         _saat = saat ?? (() => DateTime.Now);
+        _denetim = denetim;
     }
 
     public Musteri Ekle(Musteri musteri)
@@ -32,6 +34,7 @@ public class MusteriServisi : IMusteriServisi
         musteri.KayitTarihi = _saat();
         musteri.Aktif = true;
         _depo.Ekle(musteri);
+        _denetim?.Yaz("Müşteri eklendi", musteri.ToString());
         _depo.Kaydet();
         return musteri;
     }
@@ -56,6 +59,7 @@ public class MusteriServisi : IMusteriServisi
 
         if (kayit.State == EntityState.Detached)
             _depo.Guncelle(musteri);
+        _denetim?.Yaz("Müşteri güncellendi", musteri.ToString());
         _depo.Kaydet();
     }
 
@@ -63,6 +67,7 @@ public class MusteriServisi : IMusteriServisi
     {
         var musteri = _depo.Bul(id) ?? throw new GecersizGirdiException("Müşteri bulunamadı.");
         musteri.Aktif = true;
+        _denetim?.Yaz("Müşteri aktife alındı", musteri.ToString());
         _depo.Kaydet();
     }
 
@@ -146,12 +151,14 @@ public class MusteriServisi : IMusteriServisi
         if (hesaplar.Count == 0)
         {
             _depo.Sil(musteri);
+            _denetim?.Yaz("Müşteri silindi", musteri.ToString());
             _depo.Kaydet();
             return SilmeSonucu.Silindi;
         }
 
         // Kapalı hesapların işlem geçmişi korunmalı; bu yüzden müşteri silinmez, pasife alınır.
         musteri.Aktif = false;
+        _denetim?.Yaz("Müşteri pasife alındı", musteri.ToString());
         _depo.Kaydet();
         return SilmeSonucu.PasifeAlindi;
     }

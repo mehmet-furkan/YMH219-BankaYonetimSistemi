@@ -25,14 +25,16 @@ public class KimlikServisi : IKimlikServisi
 
     private readonly BankaDbContext _baglam;
     private readonly Func<DateTime> _saat;
+    private readonly IDenetim? _denetim;
 
     /// <summary>Kullanıcı adı → (üst üste hatalı deneme sayısı, kilidin biteceği an). Yalnızca bellekte tutulur.</summary>
     private readonly Dictionary<string, (int Hata, DateTime? KilitBitis)> _denemeler = new(StringComparer.OrdinalIgnoreCase);
 
-    public KimlikServisi(BankaDbContext baglam, Func<DateTime>? saat = null)
+    public KimlikServisi(BankaDbContext baglam, Func<DateTime>? saat = null, IDenetim? denetim = null)
     {
         _baglam = baglam;
         _saat = saat ?? (() => DateTime.Now);
+        _denetim = denetim;
     }
 
     public void ParolaBelirle(Personel personel, string parola)
@@ -74,6 +76,12 @@ public class KimlikServisi : IKimlikServisi
         if (!dogru)
         {
             HataKaydet(ad, simdi);
+            // Yalnızca var olan kullanıcı yazılır: yanlışlıkla kullanıcı adı kutusuna girilen parola kayda geçmesin.
+            if (personel is not null && _denetim is not null)
+            {
+                _denetim.Yaz("Hatalı giriş", $"{personel.KullaniciAdi} için yanlış parola girildi");
+                _baglam.SaveChanges();
+            }
             throw new BankaException(GenelHata); // kullanıcı yok ile parola yanlış aynı mesajı verir
         }
 

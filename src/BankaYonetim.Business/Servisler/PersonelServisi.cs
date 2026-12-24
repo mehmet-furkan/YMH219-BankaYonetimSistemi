@@ -32,13 +32,15 @@ public partial class PersonelServisi : IPersonelServisi
     private readonly BankaDbContext _baglam;
     private readonly IKimlikServisi _kimlik;
     private readonly Personel _islemYapan;
+    private readonly IDenetim? _denetim;
 
-    public PersonelServisi(BankaDbContext baglam, IKimlikServisi kimlik, Personel islemYapan)
+    public PersonelServisi(BankaDbContext baglam, IKimlikServisi kimlik, Personel islemYapan, IDenetim? denetim = null)
     {
         Yetki.AdminIste(islemYapan);
         _baglam = baglam;
         _kimlik = kimlik;
         _islemYapan = islemYapan;
+        _denetim = denetim;
     }
 
     public IReadOnlyList<PersonelSatiri> Listele(bool pasiflerDahil) =>
@@ -68,6 +70,7 @@ public partial class PersonelServisi : IPersonelServisi
         Aktar(bilgi, personel);
         _kimlik.ParolaBelirle(personel, parola); // kısa parolada hata verir, henüz bir şey eklenmemiştir
         _baglam.Personeller.Add(personel);
+        _denetim?.Yaz("Personel eklendi", $"{personel.AdSoyad} ({personel.KullaniciAdi})");
         _baglam.SaveChanges();
         return personel;
     }
@@ -82,6 +85,8 @@ public partial class PersonelServisi : IPersonelServisi
             _kimlik.ParolaBelirle(personel, yeniParola);
 
         Aktar(bilgi, personel);
+        _denetim?.Yaz("Personel güncellendi", $"{personel.AdSoyad} ({personel.KullaniciAdi})" +
+            (string.IsNullOrEmpty(yeniParola) ? "" : ", parola yenilendi"));
         _baglam.SaveChanges();
     }
 
@@ -95,6 +100,7 @@ public partial class PersonelServisi : IPersonelServisi
             SonYoneticiyiKoru(personel, "pasife alınamaz");
         }
         personel.Aktif = aktif;
+        _denetim?.Yaz(aktif ? "Personel aktife alındı" : "Personel pasife alındı", $"{personel.AdSoyad} ({personel.KullaniciAdi})");
         _baglam.SaveChanges();
     }
 
@@ -136,7 +142,7 @@ public partial class PersonelServisi : IPersonelServisi
 /// <summary>Yönetim servislerinin ortak yetki denetimi.</summary>
 internal static class Yetki
 {
-    public static void AdminIste(Personel personel)
+    public static void AdminIste(Personel? personel)
     {
         if (personel is not { AdminMi: true, Aktif: true })
             throw new BankaException("Bu işlem için yönetici yetkisi gerekir.");

@@ -14,6 +14,16 @@ public class BankaDbContext : DbContext
     public DbSet<Musteri> Musteriler => Set<Musteri>();
     public DbSet<Hesap> Hesaplar => Set<Hesap>();
     public DbSet<Islem> Islemler => Set<Islem>();
+    public DbSet<IsGunu> IsGunleri => Set<IsGunu>();
+    public DbSet<DenetimKaydi> DenetimKayitlari => Set<DenetimKaydi>();
+
+    /// <summary>Denetim kaydı yalnızca eklenebilir: değiştirme ya da silme girişimi kaydedilmeden reddedilir.</summary>
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        if (ChangeTracker.Entries<DenetimKaydi>().Any(k => k.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Denetim kaydı değiştirilemez ve silinemez.");
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
 
     /// <summary>Verilen SQLite dosyasına bağlanan bir bağlam oluşturur.</summary>
     public static BankaDbContext Olustur(string? dosyaYolu = null)
@@ -112,6 +122,26 @@ public class BankaDbContext : DbContext
                 .HasForeignKey(i => i.KarsiHesapId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(i => i.Personel).WithMany()
                 .HasForeignKey(i => i.PersonelId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        mb.Entity<IsGunu>(e =>
+        {
+            e.ToTable("IsGunleri");
+            e.HasIndex(g => g.Tarih).IsUnique(); // aynı gün iki kez açılamaz, dolayısıyla iki kez kapatılamaz
+            e.Property(g => g.Acik).IsConcurrencyToken();
+            e.Property(g => g.Ozet).HasMaxLength(500);
+            e.HasOne(g => g.Kapatan).WithMany()
+                .HasForeignKey(g => g.KapatanId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        mb.Entity<DenetimKaydi>(e =>
+        {
+            e.ToTable("DenetimKayitlari");
+            e.Property(k => k.Olay).HasMaxLength(60).IsRequired();
+            e.Property(k => k.Aciklama).HasMaxLength(300);
+            e.HasIndex(k => k.IsTarihi);
+            e.HasOne(k => k.Personel).WithMany()
+                .HasForeignKey(k => k.PersonelId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

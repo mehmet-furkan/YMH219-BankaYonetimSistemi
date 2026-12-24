@@ -21,11 +21,13 @@ public interface ISubeServisi
 public class SubeServisi : ISubeServisi
 {
     private readonly BankaDbContext _baglam;
+    private readonly IDenetim? _denetim;
 
-    public SubeServisi(BankaDbContext baglam, Personel islemYapan)
+    public SubeServisi(BankaDbContext baglam, Personel islemYapan, IDenetim? denetim = null)
     {
         Yetki.AdminIste(islemYapan);
         _baglam = baglam;
+        _denetim = denetim;
     }
 
     public IReadOnlyList<SubeSatiri> Listele() =>
@@ -48,6 +50,7 @@ public class SubeServisi : ISubeServisi
         bilgi = Dogrula(bilgi, id: null);
         var sube = new Sube { Ad = bilgi.Ad, Il = bilgi.Il, Adres = bilgi.Adres };
         _baglam.Subeler.Add(sube);
+        _denetim?.Yaz("Şube eklendi", $"{sube.Ad} ({sube.Il})");
         _baglam.SaveChanges();
         return sube;
     }
@@ -57,6 +60,7 @@ public class SubeServisi : ISubeServisi
         var sube = Getir(id);
         bilgi = Dogrula(bilgi, id);
         (sube.Ad, sube.Il, sube.Adres) = (bilgi.Ad, bilgi.Il, bilgi.Adres);
+        _denetim?.Yaz("Şube güncellendi", $"{sube.Ad} ({sube.Il})");
         _baglam.SaveChanges();
     }
 
@@ -69,6 +73,7 @@ public class SubeServisi : ISubeServisi
             throw new BankaException(
                 $"{sube.Ad} silinemez: şubeye bağlı {personel} personel ve {musteri} müşteri var. Önce onları başka şubeye taşıyın.");
         _baglam.Subeler.Remove(sube);
+        _denetim?.Yaz("Şube silindi", $"{sube.Ad} ({sube.Il})");
         _baglam.SaveChanges();
     }
 

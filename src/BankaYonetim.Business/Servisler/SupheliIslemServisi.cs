@@ -16,7 +16,7 @@ public interface ISupheliIslemServisi
     void Isaretle(IReadOnlyCollection<int> islemIdleri, IncelemeDurumu durum);
 }
 
-public class SupheliIslemServisi(BankaDbContext baglam) : ISupheliIslemServisi
+public class SupheliIslemServisi(BankaDbContext baglam, IDenetim? denetim = null) : ISupheliIslemServisi
 {
     public IReadOnlyList<SupheliIslemSatiri> Listele(IncelemeSuzgeci suzgec)
     {
@@ -62,6 +62,15 @@ public class SupheliIslemServisi(BankaDbContext baglam) : ISupheliIslemServisi
             throw new GecersizGirdiException("İşaretlenecek işlem bulunamadı.");
         foreach (var islem in islemler)
             islem.IncelemeDurumu = durum;
+        denetim?.Yaz("Şüpheli işlem incelendi", $"{islemler.Count} işlem \"{DurumAdi(durum)}\" olarak işaretlendi: " +
+            string.Join(", ", islemler.Select(i => $"#{i.Id}")));
         baglam.SaveChanges();
     }
+
+    private static string DurumAdi(IncelemeDurumu durum) => durum switch
+    {
+        IncelemeDurumu.Temiz => "temiz",
+        IncelemeDurumu.Supheli => "şüpheli",
+        _ => "bekliyor"
+    };
 }
