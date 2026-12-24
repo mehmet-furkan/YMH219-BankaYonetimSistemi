@@ -28,6 +28,7 @@ partial class MusteriListesiControl
         btnYeni = new DevExpress.XtraEditors.SimpleButton();
         BankaYonetim.UI.Ortak.Gorunum.Birincil(btnYeni);
         btnDuzenle = new DevExpress.XtraEditors.SimpleButton();
+        btnOzet = new DevExpress.XtraEditors.SimpleButton();
         btnSil = new DevExpress.XtraEditors.SimpleButton();
         btnAktifeAl = new DevExpress.XtraEditors.SimpleButton();
         lblIpucu = new DevExpress.XtraEditors.LabelControl();
@@ -174,6 +175,7 @@ partial class MusteriListesiControl
         pnlAlt.Controls.Add(btnDuzenle);
         pnlAlt.Controls.Add(btnSil);
         pnlAlt.Controls.Add(btnAktifeAl);
+        pnlAlt.Controls.Add(btnOzet);
         pnlAlt.Controls.Add(lblIpucu);
         pnlAlt.Dock = DockStyle.Bottom;
         pnlAlt.Name = "pnlAlt";
@@ -186,8 +188,10 @@ partial class MusteriListesiControl
         btnSil.Click += btnSil_Click;
         Dugme(btnAktifeAl, "Aktife al", 408, 7);
         btnAktifeAl.Click += btnAktifeAl_Click;
+        Dugme(btnOzet, "Müşteri özeti", 540, 8);
+        btnOzet.Click += btnOzet_Click;
         lblIpucu.Appearance.ForeColor = Color.Gray;
-        lblIpucu.Location = new Point(548, 18);
+        lblIpucu.Location = new Point(684, 18);
         lblIpucu.Name = "lblIpucu";
         lblIpucu.Text = "İpucu: satıra çift tıklayınca düzenleme penceresi açılır.";
         //
@@ -256,6 +260,7 @@ partial class MusteriListesiControl
     private DevExpress.XtraEditors.PanelControl pnlAlt = null!;
     private DevExpress.XtraEditors.SimpleButton btnYeni = null!;
     private DevExpress.XtraEditors.SimpleButton btnDuzenle = null!;
+    private DevExpress.XtraEditors.SimpleButton btnOzet = null!;
     private DevExpress.XtraEditors.SimpleButton btnSil = null!;
     private DevExpress.XtraEditors.SimpleButton btnAktifeAl = null!;
     private DevExpress.XtraEditors.LabelControl lblIpucu = null!;

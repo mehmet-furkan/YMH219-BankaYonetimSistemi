@@ -63,4 +63,44 @@ public static class Duzen
         etiket.Location = konum;
         etiket.Size = boyut;
     }
+
+    /// <summary>Salt okunur, sade tablo; boşken ortasında <paramref name="bosMetin"/> yazar.</summary>
+    public static void Tablo(DevExpress.XtraGrid.GridControl grid, DevExpress.XtraGrid.Views.Grid.GridView gv, string ad, string bosMetin,
+        params GridColumn[] sutunlar)
+    {
+        grid.Dock = DockStyle.Fill;
+        grid.MainView = gv;
+        grid.Name = "grid" + ad;
+        grid.ViewCollection.AddRange(new DevExpress.XtraGrid.Views.Base.BaseView[] { gv });
+        gv.GridControl = grid;
+        gv.Name = "gv" + ad;
+        gv.OptionsBehavior.Editable = false;
+        gv.OptionsView.ShowGroupPanel = false;
+        gv.OptionsView.ShowIndicator = false;
+        gv.OptionsSelection.EnableAppearanceFocusedCell = false;
+        gv.Columns.AddRange(sutunlar);
+        BosTablo.Yaz(gv, bosMetin);
+    }
+
+    /// <summary>Üstte süzgeç ya da altta düğme taşıyan kenarlıksız panel.</summary>
+    public static void Panel(PanelControl panel, string ad, DockStyle yer, int yukseklik)
+    {
+        panel.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+        panel.Dock = yer;
+        panel.Name = ad;
+        panel.Height = yukseklik;
+    }
+
+    /// <summary>Kaydet / Vazgeç düğmeli, boyutu sabit pencerelerin ortak ayarları.</summary>
+    public static void Pencere(XtraForm form, string ad, Size boyut, SimpleButton? kaydet, SimpleButton vazgec)
+    {
+        form.AutoScaleMode = AutoScaleMode.Font;
+        form.ClientSize = boyut;
+        form.AcceptButton = kaydet;
+        form.CancelButton = vazgec;
+        form.FormBorderStyle = FormBorderStyle.FixedDialog;
+        form.MaximizeBox = form.MinimizeBox = form.ShowInTaskbar = false;
+        form.Name = ad;
+        form.StartPosition = FormStartPosition.CenterParent;
+    }
 }

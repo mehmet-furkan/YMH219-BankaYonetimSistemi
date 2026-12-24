@@ -20,13 +20,16 @@ public partial class MusteriListesiControl : XtraUserControl
 {
     private readonly IMusteriServisi _servis;
     private readonly int _varsayilanSubeId;
+    private readonly Action<int, IWin32Window> _ozetAc;
 
     /// <param name="varsayilanSubeId">Yeni müşteri formunda seçili gelecek şube (giriş yapan personelin şubesi).</param>
-    public MusteriListesiControl(IMusteriServisi servis, int varsayilanSubeId)
+    /// <param name="ozetAc">Verilen müşterinin özet penceresini açan metot (ana pencereden gelir).</param>
+    public MusteriListesiControl(IMusteriServisi servis, int varsayilanSubeId, Action<int, IWin32Window> ozetAc)
     {
         InitializeComponent();
         _servis = servis;
         _varsayilanSubeId = varsayilanSubeId;
+        _ozetAc = ozetAc;
         Yenile();
     }
 
@@ -66,7 +69,7 @@ public partial class MusteriListesiControl : XtraUserControl
     private void DugmeleriAyarla()
     {
         var secili = SeciliMusteri;
-        btnDuzenle.Enabled = secili is not null;
+        btnDuzenle.Enabled = btnOzet.Enabled = secili is not null;
         btnSil.Enabled = secili is { Aktif: true };
         btnAktifeAl.Enabled = secili is { Aktif: false };
     }
@@ -82,6 +85,12 @@ public partial class MusteriListesiControl : XtraUserControl
             XtraMessageBox.Show(this, $"{yeni.GorunenAd} kaydedildi. Müşteri no: {yeni.MusteriNo}", "Yeni müşteri",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+    }
+
+    private void btnOzet_Click(object? sender, EventArgs e)
+    {
+        if (SeciliMusteri is { } secili)
+            _ozetAc(secili.Id, this);
     }
 
     private void btnDuzenle_Click(object? sender, EventArgs e) => SeciliyiDuzenle();

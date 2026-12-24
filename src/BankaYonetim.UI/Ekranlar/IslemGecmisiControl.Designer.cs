@@ -20,6 +20,8 @@ partial class IslemGecmisiControl
     private void InitializeComponent()
     {
         pnlUst = new PanelControl();
+        pnlAlt = new PanelControl();
+        btnIptal = new SimpleButton();
         deBaslangic = new DateEdit();
         deBitis = new DateEdit();
         cmbTur = new ImageComboBoxEdit();
@@ -130,12 +132,16 @@ partial class IslemGecmisiControl
             colTutar, "Net: {0:+#,##0.00;-#,##0.00}"));
         gvIslemler.GroupSummary.Add(new GridGroupSummaryItem(SummaryItemType.Count, "Tarih", null, "({0} işlem)"));
         gvIslemler.RowStyle += SupheliSatir.Boya;
+        gvIslemler.RowStyle += gvIslemler_RowStyle;
         gvIslemler.RowCellStyle += gvIslemler_RowCellStyle;
         //
         // IslemGecmisiControl
         //
+        Duzen.Panel(pnlAlt, "pnlAlt", DockStyle.Bottom, 48);
+        Duzen.Dugme(pnlAlt, btnIptal, "Seçili işlemi iptal et", 12, 180, btnIptal_Click);
         Controls.Add(grid);
         Controls.Add(pnlUst);
+        Controls.Add(pnlAlt);
         Name = "IslemGecmisiControl";
         Size = new Size(1000, 600);
         ((System.ComponentModel.ISupportInitialize)pnlUst).EndInit();
@@ -173,6 +179,8 @@ partial class IslemGecmisiControl
     };
 
     private PanelControl pnlUst = null!;
+    private PanelControl pnlAlt = null!;
+    private SimpleButton btnIptal = null!;
     private DateEdit deBaslangic = null!;
     private DateEdit deBitis = null!;
     private ImageComboBoxEdit cmbTur = null!;

@@ -322,3 +322,23 @@ public class KrediServisiTestleri : SubeTestTabani
         Assert.All(kotu, p => Assert.NotEmpty(p.Aciklama));
     }
 }
+
+public class MusteriOzetServisiTestleri : SubeTestTabani
+{
+    [Fact]
+    public void Ozet_YalnizcaOMusterininVarligiIleBorcunuToplar()
+    {
+        int diger = new MusteriServisi(Baglam, Saat).Ekle(YeniBireysel(2)).Id;
+        var h = Hesaplar.VadesizAc(Musteri, Gise, 1_000m);
+        Hesaplar.DovizAc(Musteri, Gise, ParaBirimi.USD);
+        Hesaplar.VadesizAc(diger, Gise, 9_999m);
+        var krediler = new KrediServisi(Baglam, IsGunu, Denetim);
+        var k = krediler.Basvur(new KrediBasvurusu(Musteri, h.Id, 60_000m, 12, 0.035m, 90_000m, 0m), Gise);
+        krediler.Onayla(k.Id, Admin);
+
+        var o = new MusteriOzetServisi(Baglam, Hesaplar, Islemler, krediler).Getir(Musteri);
+        Assert.Equal((61_000m, 60_000m, 2, 1), (o.TlVarlik, o.KrediBorcu, o.Hesaplar.Count, o.Krediler.Count));
+        Assert.All(o.SonIslemler, i => Assert.Equal(o.MusteriNo, i.MusteriNo));
+        Assert.Matches(@"^\d{3}\*{6}\d{2}$", o.MaskeliKimlik);
+    }
+}

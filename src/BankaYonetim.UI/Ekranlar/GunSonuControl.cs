@@ -16,18 +16,20 @@ public partial class GunSonuControl : XtraUserControl, IYenilenebilir
     private readonly GunSonuServisi _gunSonu;
     private readonly IIsGunu _isGunu;
     private readonly OnayServisi _onaylar;
+    private readonly KasaServisi _kasa;
     private readonly Personel _personel;
     private readonly Action _durumDegisti;
 
     private int _bekleyenOnay, _vadesiGelen;
 
     /// <param name="durumDegisti">Gün değişince çağrılır; ana pencere üst çubuktaki tarihi tazeler.</param>
-    public GunSonuControl(GunSonuServisi gunSonu, IIsGunu isGunu, OnayServisi onaylar, Personel personel, Action durumDegisti)
+    public GunSonuControl(GunSonuServisi gunSonu, IIsGunu isGunu, OnayServisi onaylar, KasaServisi kasa, Personel personel, Action durumDegisti)
     {
         InitializeComponent();
         _gunSonu = gunSonu;
         _isGunu = isGunu;
         _onaylar = onaylar;
+        _kasa = kasa;
         _personel = personel;
         _durumDegisti = durumDegisti;
         Yenile();
@@ -40,12 +42,13 @@ public partial class GunSonuControl : XtraUserControl, IYenilenebilir
             var vadeliler = _gunSonu.VadeliHesaplar();
             _vadesiGelen = vadeliler.Count(v => !v.IncelemeGerekli);
             _bekleyenOnay = _onaylar.BekleyenSayisi(_personel);
-            int geride = _isGunu.GeridekiGun;
+            int geride = _isGunu.GeridekiGun, acikKasa = _kasa.AcikKasalar().Count;
 
             serit.Doldur(
                 new SeritBolumu("Açık iş günü", $"{_isGunu.Bugun:dd.MM.yyyy}",
                     _isGunu.DemoTarihiMi ? "Gerçek tarihten ileride" : $"{_isGunu.Bugun:dddd}", Simgeler.Takvim, _isGunu.DemoTarihiMi),
                 new SeritBolumu("Geride kalan", $"{geride} gün", geride > 0 ? "Kapatılmayı bekliyor" : "Takvim güncel", Simgeler.Gecmis, geride > 0),
+                new SeritBolumu("Açık kasa", $"{acikKasa}", acikKasa > 0 ? "Önce kapatılmalı" : "Hepsi kapalı", Simgeler.Kasa, acikKasa > 0),
                 new SeritBolumu("Bekleyen onay", $"{_bekleyenOnay:n0}", "Gün kapanınca süresi dolar", Simgeler.Onay, _bekleyenOnay > 0),
                 new SeritBolumu("Vadesi gelen", $"{_vadesiGelen:n0}", "Faizi işlenecek hesap", Simgeler.Banka));
 
@@ -75,7 +78,7 @@ public partial class GunSonuControl : XtraUserControl, IYenilenebilir
             : $"{bugun:dd.MM.yyyy} günü kapatılacak ve {bugun.AddDays(1):dd.MM.yyyy} açılacak. " +
               "Bu tarih gerçek takvimden ileride olacağı için \"demo tarihi\" olarak gösterilir.";
         var cevap = XtraMessageBox.Show(this,
-            $"{soru}\n\n• {_vadesiGelen} hesabın vadesi işlenecek.\n• Bekleyen {_bekleyenOnay} onay talebinin süresi dolacak.\n\n" +
+            $"{soru}\n\n• {_vadesiGelen} hesabın vadesi işlenecek.\n• Vadesi gelen kredi taksitleri hesaplardan çekilecek.\n• Bekleyen {_bekleyenOnay} onay talebinin süresi dolacak.\n\n" +
             "Kapatılan gün yeniden açılamaz. Devam edilsin mi?",
             "Gün sonu", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
         if (cevap != DialogResult.Yes)

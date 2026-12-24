@@ -24,6 +24,8 @@ partial class AnaForm
         aceMusteriler = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceGrupMusteri = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceGrupGise = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceKasa = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceKrediler = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceHesaplar = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceParaIslemleri = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceHavale = new DevExpress.XtraBars.Navigation.AccordionControlElement();
@@ -79,7 +81,9 @@ partial class AnaForm
         Oge(aceMusteriler, "Müşteriler");
         Oge(aceHesaplar, "Hesaplar");
         Oge(aceDokum, "Hesap Dökümü");
-        Grup(aceGrupGise, "Gişe", aceParaIslemleri, aceHavale, aceIslemGecmisi);
+        Grup(aceGrupGise, "Gişe", aceKasa, aceParaIslemleri, aceHavale, aceKrediler, aceIslemGecmisi);
+        Oge(aceKasa, "Kasa");
+        Oge(aceKrediler, "Krediler");
         Oge(aceParaIslemleri, "Para Yatır / Çek");
         Oge(aceHavale, "Havale");
         Oge(aceIslemGecmisi, "İşlem Geçmişi");
@@ -148,6 +152,8 @@ partial class AnaForm
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceMusteriler = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupMusteri = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupGise = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceKasa = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceKrediler = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceHesaplar = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceParaIslemleri = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceHavale = null!;

@@ -1,6 +1,7 @@
 using BankaYonetim.Business.Gorunumler;
 using BankaYonetim.Business.Servisler;
 using BankaYonetim.Entities;
+using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.UI.Ortak;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -18,12 +19,17 @@ public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
     private const int TumTurler = -1;
 
     private readonly IIslemServisi _islemler;
+    private readonly IptalServisi _iptal;
+    private readonly Personel _personel;
     private bool _hazir;
 
-    public IslemGecmisiControl(IIslemServisi islemler)
+    public IslemGecmisiControl(IIslemServisi islemler, IptalServisi iptal, Personel personel)
     {
         InitializeComponent();
         _islemler = islemler;
+        _iptal = iptal;
+        _personel = personel;
+        pnlAlt.Visible = personel.AdminMi; // işlemi yalnızca yönetici iptal edebilir
 
         cmbTur.Properties.Items.Add(new ImageComboBoxItem("Tümü", TumTurler, -1));
         foreach (var tur in Enum.GetValues<IslemTuru>())
@@ -71,6 +77,28 @@ public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
         }
     }
 
+    private void btnIptal_Click(object? sender, EventArgs e)
+    {
+        if (gvIslemler.GetFocusedRow() is not IslemSatiri i)
+            return;
+        string karsi = i.KarsiIban.Length == 0 ? "" : $"\nKarşı hesap: {i.KarsiIban} (o hesaptaki kayıt da geri alınır)";
+        string nakit = i.KarsiIban.Length > 0 ? "" : "\n\nNakit işlemde parayı müşteriden geri aldığınızdan ya da müşteriye iade ettiğinizden emin olun.";
+        if (XtraInputBox.Show(this,
+                $"{i.Tur}: {i.Tutar:n2} {i.ParaBirimi}\n{i.MusteriAdi}, {i.Iban}{karsi}{nakit}\n\nKayıt silinmez, ters kaydı atılır. İptal gerekçesi:",
+                $"#{i.Id} numaralı işlemi iptal et", "") is not { } gerekce)
+            return;
+        try
+        {
+            _iptal.IptalEt(i.Id, gerekce, _personel);
+            XtraMessageBox.Show(this, "İşlem iptal edildi, hesaplar eski haline döndü.", "İşlem iptali", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (BankaException hata)
+        {
+            XtraMessageBox.Show(this, hata.Message + "\n\nHiçbir hesap değişmedi.", "İptal edilemedi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        Yenile();
+    }
+
     private void btnTemizle_Click(object? sender, EventArgs e)
     {
         _hazir = false;
@@ -82,6 +110,13 @@ public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
         txtAra.Text = "";
         _hazir = true;
         Yenile();
+    }
+
+    /// <summary>İptal edilmiş işlemin üstü çizilir.</summary>
+    private void gvIslemler_RowStyle(object? sender, RowStyleEventArgs e)
+    {
+        if (sender is GridView gv && gv.GetRow(e.RowHandle) is IslemSatiri { IptalEdildi: true })
+            e.Appearance.FontStyleDelta = FontStyle.Strikeout;
     }
 
     /// <summary>Tutar hücresi girişte yeşil, çıkışta kırmızı.</summary>

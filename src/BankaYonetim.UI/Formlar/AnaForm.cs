@@ -50,6 +50,8 @@ public partial class AnaForm : XtraForm
         aceOnayMerkezi.Tag = "Onay Merkezi";
         aceGunSonu.Tag = "Gün Sonu";
         aceDenetim.Tag = "Denetim Kaydı";
+        aceKasa.Tag = "Kasa";
+        aceKrediler.Tag = "Krediler";
 
         _menu = new MenuCizici(accordion);
         MenuSimgeleriniVer();
@@ -73,6 +75,8 @@ public partial class AnaForm : XtraForm
         _menu.SimgeVer(aceOnayMerkezi, Simgeler.Onay);
         _menu.SimgeVer(aceGunSonu, Simgeler.GunSonu);
         _menu.SimgeVer(aceDenetim, Simgeler.Denetim);
+        _menu.SimgeVer(aceKasa, Simgeler.Kasa);
+        _menu.SimgeVer(aceKrediler, Simgeler.Kredi);
     }
 
     /// <summary>Açılışta Panel'den sonra açılacak ekranın adı (yalnızca Debug "--ekran" argümanı için).</summary>
@@ -123,7 +127,8 @@ public partial class AnaForm : XtraForm
         var secili = ActiveMdiChild is IcerikFormu acik ? MenuOgesiBul(acik.Anahtar) : null;
         _menu.Guncelle(secili,
             (aceSupheliIslemler, new PanelServisi(_baglam, _isGunu.Simdi).Ozet().BekleyenSupheli),
-            (aceOnayMerkezi, OnayServisi().BekleyenSayisi(_personel)));
+            (aceOnayMerkezi, OnayServisi().BekleyenSayisi(_personel)),
+            (aceKrediler, KrediServisi().BekleyenBasvuru()));
         ustCubuk.GunYaz(_isGunu.Bugun, _isGunu.GeridekiGun, _isGunu.DemoTarihiMi);
     }
 
@@ -165,31 +170,41 @@ public partial class AnaForm : XtraForm
     }
 
     // Servisler ortak iş gününü ve denetim kaydını kullanacak şekilde tek yerde kurulur.
-    private HesapServisi HesapServisi() => new(_baglam, isGunu: _isGunu, denetim: _denetim);
-    private IslemServisi IslemServisi() => new(_baglam, risk: _risk, isGunu: _isGunu, denetim: _denetim);
+    private HesapServisi HesapServisi() => new(_baglam, isGunu: _isGunu, denetim: _denetim, kasa: KasaServisi());
+    private IslemServisi IslemServisi() => new(_baglam, risk: _risk, isGunu: _isGunu, denetim: _denetim, kasa: KasaServisi());
     private MusteriServisi MusteriServisi() => new(_baglam, _isGunu.Simdi, _denetim);
     private OnayServisi OnayServisi() => new(_baglam, IslemServisi(), _isGunu, _denetim);
+    private KasaServisi KasaServisi() => new(_baglam, _isGunu, _denetim);
+    private KrediServisi KrediServisi() => new(_baglam, _isGunu, _denetim);
     private SubeServisi SubeServisi() => new(_baglam, _personel, _denetim);
 
     /// <summary>Anahtara karşılık gelen ekranı oluşturur. Ekranlar yazıldıkça buraya eklenecek.</summary>
     private Control EkranOlustur(string anahtar) => anahtar switch
     {
         "Panel" => new PanelEkraniControl(new PanelServisi(_baglam, _isGunu.Simdi), IslemServisi()),
-        "Müşteriler" => new MusteriListesiControl(MusteriServisi(), _personel.SubeId),
+        "Müşteriler" => new MusteriListesiControl(MusteriServisi(), _personel.SubeId, MusteriOzetiAc),
         "Hesaplar" => new HesapListesiControl(HesapServisi(), MusteriServisi(), _personel),
         "Para Yatır / Çek" => new ParaIslemControl(HesapServisi(), IslemServisi(), OnayServisi(), _personel),
         "Havale" => new HavaleControl(HesapServisi(), IslemServisi(), OnayServisi(), _personel),
-        "İşlem Geçmişi" => new IslemGecmisiControl(IslemServisi()),
+        "İşlem Geçmişi" => new IslemGecmisiControl(IslemServisi(), new IptalServisi(_baglam, _isGunu, _denetim), _personel),
         "Hesap Dökümü" => new HesapDokumuControl(HesapServisi(), new DokumServisi(_baglam)),
+        "Kasa" => new KasaControl(KasaServisi(), _isGunu, _personel),
+        "Krediler" => new KredilerControl(KrediServisi(), MusteriServisi(), HesapServisi(), _personel, MusteriOzetiAc, DurumuTazele),
         "Onay Merkezi" => new OnayMerkeziControl(OnayServisi(), _personel, DurumuTazele),
         "Şüpheli İşlemler" => new SupheliIslemlerControl(new SupheliIslemServisi(_baglam, _denetim), _risk, _personel),
-        "Gün Sonu" => new GunSonuControl(new GunSonuServisi(_baglam, _isGunu, _denetim), _isGunu, OnayServisi(), _personel, DurumuTazele),
+        "Gün Sonu" => new GunSonuControl(new GunSonuServisi(_baglam, _isGunu, _denetim), _isGunu, OnayServisi(), KasaServisi(), _personel, DurumuTazele),
         "Personel" => new PersonelControl(
             new PersonelServisi(_baglam, new KimlikServisi(_baglam), _personel, _denetim), SubeServisi()),
         "Şubeler" => new SubeControl(SubeServisi()),
         "Denetim Kaydı" => new DenetimControl(_denetim),
         _ => new HazirlaniyorControl(anahtar)
     };
+
+    private void MusteriOzetiAc(int musteriId, IWin32Window sahip)
+    {
+        using var form = new MusteriOzetiFormu(new MusteriOzetServisi(_baglam, HesapServisi(), IslemServisi(), KrediServisi()).Getir(musteriId));
+        form.ShowDialog(sahip);
+    }
 
     private void ustCubuk_OturumuKapat(object? sender, EventArgs e)
     {
