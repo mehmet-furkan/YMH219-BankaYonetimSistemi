@@ -209,3 +209,19 @@ Demo kullanıcılarının parolaları README'de "yalnızca demo" diye yazılır.
 3. Demo kullanıcılarının parolaları README'de duracak.
 4. Proje dört katmana bölündü (dört ayrı proje).
 5. Repo adı `YMH219-BankaYonetimSistemi` olacak ve diğer ödevler gibi herkese açık olacak.
+
+## 14. Sürüm 1.2 (24 Aralık)
+
+Uygulamayı gerçek bir şubenin işleyişine yaklaştırmak için piyasadaki sistemlere (Oracle Banking Branch, Apache Fineract) bakıldı ve şu parçalar eklendi:
+
+| Parça | Kural |
+|---|---|
+| İş günü (`IsGunu`) | İşlemler bilgisayarın tarihine değil, bankanın açık iş gününe yazılır. Eski gün kapanmadan para işlemi yapılamaz. İleri tarihe yalnızca örnek veriyle geçilebilir ve ekranda "demo tarihi" yazar. |
+| Gün sonu (`GunSonuServisi`) | Adımlar (`IGunSonuAdimi`) sırayla çalışır; biri hata verirse gün açık kalır ve hiçbir hesap değişmez. |
+| Vadeli hesap | Faiz, dönem anaparasından hesaplanır ve vade gününde bir kez yatar. Hesaba sonradan para eklenemez. Talimat: yenile ya da vadesize aktar. Stopaj oranları `BankaOranlari` sınıfında durur. |
+| Onay (`OnayTalebi`) | Gişenin limiti aşan, şüpheli bulunan ya da puanlanamayan işlemi yönetici onayı bekler. Beklerken bakiye değişmez; onay anında kurallar yeniden denetlenir. |
+| Denetim kaydı (`DenetimKaydi`) | Para hareketiyle aynı anda kaydedilir. `BankaDbContext`, değiştirme ve silmeyi reddeder. |
+
+**Eski veritabanı:** ilk sürümde vadeli hesaba sonradan para eklenebiliyordu. Taşıma sırasında böyle hesaplar yönetici incelemesine ayrılır, diğerlerine "vadesize aktar" talimatı yazılır; böylece kimsenin parası sorulmadan yeniden vadeye bağlanmaz.
+
+**Sıradaki sürüm (2.0):** kasa, işlem iptali, ihtiyaç kredisi ve müşteri özeti.

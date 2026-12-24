@@ -1,4 +1,4 @@
-﻿# Banka Yönetim Sistemi
+# Banka Yönetim Sistemi
 
 YMH219 Nesne Tabanlı Programlama dersi dönem projesi. Bir banka şubesinde çalışan personelin kullandığı masaüstü uygulaması.
 
@@ -10,13 +10,16 @@ Tasarım belgesi: [docs/tasarim.md](docs/tasarim.md)
 
 ## Özellikler
 - **Müşteriler:** bireysel ve kurumsal müşteri ekleme, düzenleme, silme ya da pasife alma; TCKN, e-posta ve telefon doğrulaması.
-- **Hesaplar:** vadesiz, vadeli ve döviz hesabı; IBAN otomatik üretilir, vade sonu faizi önceden gösterilir.
+- **Hesaplar:** vadesiz, vadeli ve döviz hesabı; IBAN otomatik üretilir, vade sonu faizi ve stopajı önceden gösterilir.
 - **Para işlemleri:** yatırma, çekme ve havale. Havale tek veritabanı işlemiyle yapılır: ya iki hesap birden güncellenir ya hiçbiri.
 - **İşlem geçmişi:** tarih, tür, tutar ve metne göre süzme.
 - **Panel:** özet kartlar, 30 günlük para akışı grafiği, şubelere göre mevduat.
 - **Şüpheli işlemler:** risk puanı ve nedenleri, inceleme kararı, modeli yeniden eğitme.
 - **Hesap dökümü:** önizleme, PDF ve Excel çıktısı. Tablolar sağ tıkla Excel'e aktarılır.
-- **Roller:** personel ve şube ekranlarını yalnızca yönetici görür. Günlük limiti aşan çekme ve havaleyi de yalnızca yönetici yapabilir.
+- **Onay merkezi:** gişenin günlük limiti aşan ya da yapay zekânın şüpheli bulduğu çekme ve havalesi hemen yapılmaz, yöneticinin onayına düşer. Onay anında bakiye ve bütün kurallar yeniden denetlenir.
+- **Gün sonu:** banka kendi iş gününü tutar. Yönetici günü kapatınca vadesi dolan hesapların faizi stopaj düşülerek yatar, hesap yenilenir ya da para vadesiz hesaba geçer. Hepsi tek veritabanı işlemidir.
+- **Denetim kaydı:** kim, ne zaman, ne yaptı. Yalnızca eklenir; değiştirilemez ve silinemez.
+- **Roller:** personel, şube, gün sonu ve denetim ekranlarını yalnızca yönetici görür; onayı da yalnızca yönetici verir.
 
 ## Ekran görüntüleri
 Görüntülerdeki bütün kişi, kimlik ve hesap bilgileri uydurmadır.
@@ -30,6 +33,8 @@ Görüntülerdeki bütün kişi, kimlik ve hesap bilgileri uydurmadır.
 | **Hesap dökümü**<br>![Hesap dökümü](docs/ekranlar/10-hesap-dokumu.png) | **Şüpheli işlemler**<br>![Şüpheli işlemler](docs/ekranlar/11-supheli-islemler.png) |
 | **Şüpheli işlem uyarısı**<br>![Şüpheli işlem uyarısı](docs/ekranlar/12-supheli-uyari.png) | **Personel (yönetici)**<br>![Personel](docs/ekranlar/13-personel.png) |
 | **Personel formu (yönetici)**<br>![Personel formu](docs/ekranlar/15-personel-formu.png) | **Şubeler (yönetici)**<br>![Şubeler](docs/ekranlar/14-subeler.png) |
+| **Onay merkezi**<br>![Onay merkezi](docs/ekranlar/18-onay-merkezi.png) | **Gün sonu (yönetici)**<br>![Gün sonu](docs/ekranlar/19-gun-sonu.png) |
+| **Denetim kaydı (yönetici)**<br>![Denetim kaydı](docs/ekranlar/20-denetim-kaydi.png) | |
 | **Şube formu (yönetici)**<br>![Şube formu](docs/ekranlar/16-sube-formu.png) | **Koyu tema**<br>![Koyu tema](docs/ekranlar/17-panel-koyu.png) |
 
 ## Kurulum ve çalıştırma
@@ -44,6 +49,8 @@ dotnet run --project src/BankaYonetim.UI
 Testler için: `dotnet test`
 
 İlk açılışta veritabanı oluşturulur, örnek veri yüklenir ve yapay zekâ modeli eğitilir; bu yüzden ilk açılış birkaç saniye uzun sürer. Veriler `%LOCALAPPDATA%\BankaYonetim` klasöründe durur. Uygulama kapalıyken bu klasör silinirse örnek veri baştan yüklenir.
+
+Eski bir sürümün veritabanı varsa açılışta yeni sürüme taşınır; önce aynı klasöre `banka-yedek-….db` adıyla kopyası alınır. Program birkaç gün açılmadıysa yönetici önce Gün Sonu ekranından geride kalan günleri kapatır.
 
 DevExpress deneme sürümüyle geliştirildiği için açılışta ve çıktılarda deneme uyarısı görünebilir.
 
@@ -90,11 +97,14 @@ Bağımlılık tek yönlüdür: UI → Business → Data → Entities.
 | Soyut sınıf ve kalıtım | `Hesap` → `VadesizHesap`, `VadeliHesap`, `DovizHesap`; `Musteri` → `BireyselMusteri`, `KurumsalMusteri` |
 | Çok biçimlilik | `FaizHesapla` ve `CekimEngeli` hesap türüne göre farklı çalışır (ör. vadeli hesaptan vade dolmadan para çekilemez) |
 | Kapsülleme | `Bakiye` dışarıdan değiştirilemez, yalnızca `ParaYatir` ve `ParaCek` ile değişir |
-| Arayüz | `IRepository<T>`, `IMusteriServisi`, `IHesapServisi`, `IIslemServisi`, `IRiskAnalizcisi` |
+| Çok biçimlilik (arayüzle) | `IGunSonuAdimi`: gün sonu, adımların ne yaptığını bilmeden hepsini sırayla çalıştırır (`BekleyenTalepAdimi`, `VadeAdimi`) |
+| Arayüz | `IIsGunu`, `IDenetim`, `IRepository<T>`, `IMusteriServisi`, `IHesapServisi`, `IIslemServisi`, `IRiskAnalizcisi` |
 | Generic yapı | `Repository<T> where T : VarlikTabani`, `HesapServisi.Ac<T> where T : Hesap` |
 | İstisna yönetimi | `BankaException` ve ondan türeyen hatalar (ör. `YetersizBakiyeException`) |
 
 ## Diyagramlar
+Diyagramlar ilk sürümü gösterir; iş günü, onay talebi ve denetim kaydı henüz eklenmedi.
+
 - [Sınıf diyagramı: varlıklar](docs/diyagramlar/01-sinif-varliklar.png)
 - [Sınıf diyagramı: servisler, yapay zekâ ve veri katmanı](docs/diyagramlar/02-sinif-servisler.png)
 - [Sınıf diyagramı: hata sınıfları](docs/diyagramlar/03-sinif-istisnalar.png)

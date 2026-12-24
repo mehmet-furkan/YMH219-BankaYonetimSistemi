@@ -3,7 +3,7 @@
 ; Yönetici izni istemez; uygulama yalnızca kuran kullanıcı için kurulur.
 
 #define UygulamaAdi "Banka Yönetim Sistemi"
-#define Surum "1.0.0"
+#define Surum "1.2.0"
 #define ExeAdi "BankaYonetim.UI.exe"
 
 [Setup]
@@ -35,7 +35,7 @@ Name: "turkce"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "masaustu"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\artifacts\yayin\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\artifacts\yayin-{#Surum}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\{#UygulamaAdi}"; Filename: "{app}\{#ExeAdi}"
