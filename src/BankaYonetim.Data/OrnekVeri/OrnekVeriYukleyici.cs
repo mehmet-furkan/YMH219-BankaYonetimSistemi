@@ -53,8 +53,10 @@ public class OrnekVeriYukleyici
         var subeler = yukleyici.SubeVePersonelOlustur(parolaBelirle);
         yukleyici.MusteriVeHesapOlustur(subeler);
         yukleyici.IslemleriOlustur();
+        var krediler = yukleyici.KredileriOlustur();
 
         baglam.Subeler.AddRange(subeler);   // personel, müşteri, hesap ve işlemler ilişkiler üzerinden eklenir
+        baglam.Krediler.AddRange(krediler);
         baglam.SaveChanges();
     }
 
@@ -277,6 +279,69 @@ public class OrnekVeriYukleyici
         decimal tutar = Yuvarla(hesap.Bakiye * 0.95m, 100);
         Havale(hesap, alici, tutar, zaman, "Ödeme", supheli: true);
     }
+
+    // ---------------------------------------------------------------- krediler
+
+    /// <summary>Üç örnek kredi: düzenli ödenen, taksiti geciken ve yöneticinin kararını bekleyen başvuru.</summary>
+    private List<Kredi> KredileriOlustur()
+    {
+        var bireyseller = _musteriler.OfType<BireyselMusteri>().ToList();
+
+        var duzenli = KrediAc(bireyseller[0], "K000001", 120_000m, 24, 85_000m, _bugun.AddMonths(-4).AddDays(-5));
+        foreach (var vade in duzenli.Taksitler.Select(t => t.VadeTarihi).Where(v => v < _bugun).ToList())
+            KrediTaksitiOde(duzenli, vade);
+
+        // Hesabında taksite yetecek para kalmadığı için son taksiti 10 gündür geciken kredi.
+        var geciken = KrediAc(bireyseller[1], "K000002", 60_000m, 12, 42_000m, _bugun.AddMonths(-3).AddDays(-10));
+        var baslangic = geciken.KararZamani!.Value;
+        foreach (int gun in new[] { 2, 9 })
+            IslemYap(geciken.Hesap!, IslemTuru.Cekme, 22_000m, baslangic.AddDays(gun), "Gişeden para çekme", supheli: false);
+        KrediTaksitiOde(geciken, geciken.Taksitler[0].VadeTarihi);
+        KrediTaksitiOde(geciken, geciken.Taksitler[1].VadeTarihi);
+
+        var basvuru = YeniKredi(bireyseller[2], bireyseller[2].Hesaplar.OfType<VadesizHesap>().First(), "K000003", 200_000m, 36, 70_000m,
+            _bugun.AddDays(-1).AddHours(15));
+        return [duzenli, geciken, basvuru];
+    }
+
+    private Kredi KrediAc(Musteri musteri, string no, decimal tutar, int ay, decimal gelir, DateTime gun)
+    {
+        var hesap = HesapAc(musteri, new VadesizHesap(), gun.AddHours(10), 1_000m);
+        var kredi = YeniKredi(musteri, hesap, no, tutar, ay, gelir, gun.AddHours(11));
+        var yonetici = _personeller.First(p => p.AdminMi);
+        kredi.Onayla(yonetici, gun.AddHours(14));
+        hesap.ParaYatir(tutar);
+        OtomatikIslem(hesap, IslemTuru.KrediVerildi, tutar, gun.AddHours(14), $"{no} ihtiyaç kredisi");
+        return kredi;
+    }
+
+    private Kredi YeniKredi(Musteri musteri, Hesap hesap, string no, decimal tutar, int ay, decimal gelir, DateTime zaman)
+    {
+        const decimal aylikFaiz = 0.035m;
+        var puanlar = KrediPuanKarti.Hesapla(gelir, 0m, KrediHesaplayici.OdemePlani(tutar, ay, aylikFaiz, zaman)[0].Tutar, 0);
+        return new Kredi
+        {
+            KrediNo = no, Musteri = musteri, Hesap = hesap, Tutar = tutar, VadeAy = ay, AylikFaiz = aylikFaiz, AylikGelir = gelir,
+            Puan = puanlar.Sum(p => p.Puan), PuanAyrintisi = string.Join("\n", puanlar),
+            Basvuran = _personeller.First(p => !p.AdminMi && p.Sube == musteri.Sube), BasvuruZamani = zaman
+        };
+    }
+
+    private void KrediTaksitiOde(Kredi kredi, DateTime vade)
+    {
+        var zaman = vade.Date.AddDays(1).AddMinutes(-1); // gerçek gün sonunda olduğu gibi günün son dakikası
+        int sira = kredi.SiradakiTaksit!.Sira;
+        decimal tutar = kredi.SiradakiniOde(zaman);
+        kredi.Hesap!.ParaCek(tutar, zaman);
+        OtomatikIslem(kredi.Hesap, IslemTuru.KrediTaksiti, tutar, zaman, $"{kredi.KrediNo} {sira}/{kredi.VadeAy}. taksit (otomatik)");
+    }
+
+    /// <summary>Programın kendi oluşturduğu kayıt: yapay zekâ puanlamaz, eğitimde kullanılmaz.</summary>
+    private void OtomatikIslem(Hesap hesap, IslemTuru tur, decimal tutar, DateTime zaman, string aciklama) =>
+        hesap.Islemler.Add(new Islem
+        {
+            Tur = tur, Tutar = tutar, Tarih = zaman, Aciklama = aciklama, Personel = _personeller.First(p => p.AdminMi), Otomatik = true
+        });
 
     // ---------------------------------------------------------------- yardımcılar
 

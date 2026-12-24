@@ -96,7 +96,7 @@ public class OrnekVeriTestleri : IClassFixture<OrnekVeriOrtami>
     [Fact]
     public void SupheliKaliplarEtiketlidirVeAzinliktadir()
     {
-        var etiketler = _baglam.Islemler.Select(i => i.EgitimEtiketi).ToList();
+        var etiketler = _baglam.Islemler.Where(i => !i.Otomatik).Select(i => i.EgitimEtiketi).ToList();
         Assert.All(etiketler, e => Assert.NotNull(e));
         int supheli = etiketler.Count(e => e == true);
         double oran = (double)supheli / etiketler.Count;

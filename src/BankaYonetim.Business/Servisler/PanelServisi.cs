@@ -67,8 +67,8 @@ public class PanelServisi : IPanelServisi
         return Enumerable.Range(0, gun)
             .Select(k => ilkGun.AddDays(k))
             .Select(g => new GunlukAkis(g,
-                gunlere[g].Where(i => GirisMi(i.Tur)).Sum(i => i.Tutar),
-                gunlere[g].Where(i => !GirisMi(i.Tur)).Sum(i => i.Tutar)))
+                gunlere[g].Where(i => Islem.GirisTuruMu(i.Tur)).Sum(i => i.Tutar),
+                gunlere[g].Where(i => !Islem.GirisTuruMu(i.Tur)).Sum(i => i.Tutar)))
             .ToList();
     }
 
@@ -85,7 +85,4 @@ public class PanelServisi : IPanelServisi
             .OrderByDescending(s => s.TlMevduat)
             .ToList();
     }
-
-    private static bool GirisMi(IslemTuru tur) =>
-        tur is IslemTuru.Yatirma or IslemTuru.GelenHavale or IslemTuru.Faiz;
 }

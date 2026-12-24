@@ -14,6 +14,20 @@ public static class BankaOranlari
         bitis.Date <= baslangic.Date.AddMonths(6) ? 0.175m
         : bitis.Date <= baslangic.Date.AddYears(1) ? 0.15m
         : 0.10m;
+
+    /// <summary>Tüketici kredisi faizinden alınan fon kesintisi.</summary>
+    public const decimal Kkdf = 0.15m;
+
+    /// <summary>Tüketici kredisi faizinden alınan banka ve sigorta muameleleri vergisi.</summary>
+    public const decimal Bsmv = 0.15m;
+
+    /// <summary>Gecikme faizi sözleşme faizinin en fazla %30 üstünde olabilir.</summary>
+    public const decimal GecikmeCarpani = 1.30m;
+
+    /// <summary>
+    /// İhtiyaç kredisinde en uzun vade: 250.000 TL'ye kadar 36 ay, üstünde 24 ay (BDDK, 17 Aralık 2026 tarihli 11620 sayılı karar).
+    /// </summary>
+    public static int AzamiKrediVadesi(decimal tutar) => tutar <= 250_000m ? 36 : 24;
 }
 
 /// <summary>Vade sonunda ödenecek faizin dökümü: brüt faiz, kesilen stopaj ve müşteriye kalan.</summary>

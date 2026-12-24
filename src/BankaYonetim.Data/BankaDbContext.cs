@@ -14,6 +14,7 @@ public class BankaDbContext : DbContext
     public DbSet<Musteri> Musteriler => Set<Musteri>();
     public DbSet<Hesap> Hesaplar => Set<Hesap>();
     public DbSet<Islem> Islemler => Set<Islem>();
+    public DbSet<Kredi> Krediler => Set<Kredi>();
     public DbSet<KasaOturumu> KasaOturumlari => Set<KasaOturumu>();
     public DbSet<OnayTalebi> OnayTalepleri => Set<OnayTalebi>();
     public DbSet<IsGunu> IsGunleri => Set<IsGunu>();
@@ -139,6 +140,42 @@ public class BankaDbContext : DbContext
 
         mb.Entity<Islem>().HasOne(i => i.KasaOturumu).WithMany()
             .HasForeignKey(i => i.KasaOturumuId).OnDelete(DeleteBehavior.Restrict);
+
+        // Bir işlem en fazla bir kez iptal edilebilir; bunu veritabanı da garanti eder.
+        mb.Entity<Islem>().HasIndex(i => i.IptalEdilenId).IsUnique();
+        mb.Entity<Islem>().HasOne(i => i.IptalEdilen).WithMany()
+            .HasForeignKey(i => i.IptalEdilenId).OnDelete(DeleteBehavior.Restrict);
+        mb.Entity<Islem>().Property(i => i.IptalEdildi).IsConcurrencyToken();
+        mb.Entity<Islem>().Property(i => i.GrupNo).HasMaxLength(32);
+        mb.Entity<Islem>().HasIndex(i => i.GrupNo);
+
+        mb.Entity<Kredi>(e =>
+        {
+            e.ToTable("Krediler");
+            e.Property(k => k.KrediNo).HasMaxLength(12).IsRequired();
+            e.HasIndex(k => k.KrediNo).IsUnique();
+            e.Property(k => k.Tutar).HasPrecision(18, 2);
+            e.Property(k => k.AylikFaiz).HasPrecision(6, 4);
+            e.Property(k => k.AylikGelir).HasPrecision(18, 2);
+            e.Property(k => k.DigerTaksitler).HasPrecision(18, 2);
+            e.Property(k => k.PuanAyrintisi).HasMaxLength(500);
+            e.Property(k => k.KararNotu).HasMaxLength(200);
+            e.Property(k => k.Durum).HasConversion<string>().HasMaxLength(12).IsConcurrencyToken();
+            e.HasOne(k => k.Musteri).WithMany().HasForeignKey(k => k.MusteriId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(k => k.Hesap).WithMany().HasForeignKey(k => k.HesapId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(k => k.Basvuran).WithMany().HasForeignKey(k => k.BasvuranId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(k => k.KararVeren).WithMany().HasForeignKey(k => k.KararVerenId).OnDelete(DeleteBehavior.Restrict);
+            e.HasMany(k => k.Taksitler).WithOne(t => t.Kredi).HasForeignKey(t => t.KrediId).OnDelete(DeleteBehavior.Cascade);
+        });
+        mb.Entity<KrediTaksiti>(e =>
+        {
+            e.ToTable("KrediTaksitleri");
+            e.HasIndex(t => new { t.KrediId, t.Sira }).IsUnique();
+            e.Property(t => t.OdemeTarihi).IsConcurrencyToken(); // aynı taksit iki pencereden iki kez ödenemez
+            foreach (var alan in new[] { nameof(KrediTaksiti.Anapara), nameof(KrediTaksiti.Faiz), nameof(KrediTaksiti.Kkdf),
+                         nameof(KrediTaksiti.Bsmv), nameof(KrediTaksiti.KalanAnapara), nameof(KrediTaksiti.OdenenGecikme) })
+                e.Property(alan).HasPrecision(18, 2);
+        });
 
         mb.Entity<KasaOturumu>(e =>
         {

@@ -108,6 +108,7 @@ public class IslemServisi : IIslemServisi
         var giden = YeniIslem(gonderen, IslemTuru.GidenHavale, tutar, aciklama, personel, alici);
         var gelen = YeniIslem(alici, IslemTuru.GelenHavale, tutar, aciklama, personel, gonderen);
         giden.OnayTalebiId = talep?.Id;
+        giden.GrupNo = gelen.GrupNo = Guid.NewGuid().ToString("N");
         bool limitUstu = OnayDenetle(giden, gonderen, personel, talep);
 
         gonderen.ParaCek(tutar, giden.Tarih);
@@ -202,6 +203,7 @@ public class IslemServisi : IIslemServisi
                 ParaBirimi = i.Hesap.ParaBirimi.ToString(),
                 KarsiIban = i.KarsiHesap is null ? "" : IbanYardimcisi.Bicimle(i.KarsiHesap.Iban),
                 Aciklama = i.Aciklama,
+                IptalEdildi = i.IptalEdildi,
                 Personel = i.Personel?.AdSoyad ?? "",
                 RiskPuani = i.RiskPuani,
                 Supheli = i.IncelemeDurumu == IncelemeDurumu.Supheli ||
@@ -230,6 +232,10 @@ public class IslemServisi : IIslemServisi
         IslemTuru.GidenHavale => "Giden havale",
         IslemTuru.GelenHavale => "Gelen havale",
         IslemTuru.Faiz => "Faiz",
+        IslemTuru.IptalGiris => "İptal (iade)",
+        IslemTuru.IptalCikis => "İptal (geri alma)",
+        IslemTuru.KrediVerildi => "Kredi",
+        IslemTuru.KrediTaksiti => "Kredi taksiti",
         _ => tur.ToString()
     };
 
@@ -253,6 +259,7 @@ public class IslemServisi : IIslemServisi
         decimal bugunku = _baglam.Islemler
             .Where(i => i.HesapId == hesap.Id
                         && (i.Tur == IslemTuru.Cekme || i.Tur == IslemTuru.GidenHavale)
+                        && !i.IptalEdildi
                         && i.Tarih >= gunBasi && i.Tarih < gunSonu)
             .Select(i => i.Tutar)
             .ToList()

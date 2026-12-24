@@ -127,7 +127,7 @@ public class RiskServisiTestleri
 
             var sonuc = new RiskServisi(baglam, yol).YenidenEgit();
 
-            Assert.Equal(baglam.Islemler.Count() - 1, sonuc.IslemSayisi);
+            Assert.Equal(baglam.Islemler.Count(i => !i.Otomatik) - 1, sonuc.IslemSayisi); // programın kendi kayıtları eğitime girmez
             Assert.Equal(etiketli - 1 + 2, sonuc.SupheliSayisi);
         }
         finally

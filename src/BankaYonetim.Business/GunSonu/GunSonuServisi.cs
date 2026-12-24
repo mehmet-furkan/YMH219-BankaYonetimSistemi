@@ -33,7 +33,7 @@ public class GunSonuServisi
         _baglam = baglam;
         _isGunu = isGunu;
         _denetim = denetim;
-        _adimlar = adimlar ?? [new KasaKontrolAdimi(baglam), new BekleyenTalepAdimi(baglam), new VadeAdimi(baglam)];
+        _adimlar = adimlar ?? [new KasaKontrolAdimi(baglam), new BekleyenTalepAdimi(baglam), new TaksitAdimi(baglam), new VadeAdimi(baglam)];
         _gercekSaat = gercekSaat ?? (() => DateTime.Now);
     }
 

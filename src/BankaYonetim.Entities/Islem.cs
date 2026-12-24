@@ -30,7 +30,16 @@ public class Islem : VarlikTabani
     public int? KasaOturumuId { get; set; }
     public KasaOturumu? KasaOturumu { get; set; }
 
-    /// <summary>Gün sonunun kendisinin oluşturduğu kayıt (faiz, vade aktarımı). Yapay zekâ bunları puanlamaz.</summary>
+    /// <summary>Havalenin giden ve gelen kayıtlarını birbirine bağlar.</summary>
+    public string? GrupNo { get; set; }
+
+    public bool IptalEdildi { get; set; }
+
+    /// <summary>Bu kayıt bir iptalse, iptal ettiği işlem.</summary>
+    public int? IptalEdilenId { get; set; }
+    public Islem? IptalEdilen { get; set; }
+
+    /// <summary>Programın kendisinin oluşturduğu kayıt (faiz, vade aktarımı, iptal, kredi). Yapay zekâ bunları puanlamaz.</summary>
     public bool Otomatik { get; set; }
 
     /// <summary>Yapay zekânın verdiği risk puanı (0-100).</summary>
@@ -44,5 +53,8 @@ public class Islem : VarlikTabani
     public bool SupheliMi => RiskPuani >= SupheliEsigi;
 
     /// <summary>Hesabın bakiyesini artıran işlem mi?</summary>
-    public bool GirisMi => Tur is IslemTuru.Yatirma or IslemTuru.GelenHavale or IslemTuru.Faiz;
+    public bool GirisMi => GirisTuruMu(Tur);
+
+    public static bool GirisTuruMu(IslemTuru tur) => tur is IslemTuru.Yatirma or IslemTuru.GelenHavale or IslemTuru.Faiz
+        or IslemTuru.IptalGiris or IslemTuru.KrediVerildi;
 }

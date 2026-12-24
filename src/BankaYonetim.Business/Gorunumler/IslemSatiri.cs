@@ -40,6 +40,9 @@ public class IslemSatiri
     /// <summary>Havalede karşı hesabın IBAN'ı; diğer işlemlerde boş.</summary>
     public string KarsiIban { get; init; } = "";
     public string Aciklama { get; init; } = "";
+    /// <summary>İşlem sonradan iptal edildiyse tabloda üstü çizili görünür.</summary>
+    public bool IptalEdildi { get; init; }
+
     public string Personel { get; init; } = "";
     public int RiskPuani { get; init; }
 

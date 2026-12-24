@@ -62,6 +62,8 @@ public class HesapServisi : IHesapServisi
     public void Kapat(int hesapId)
     {
         var hesap = _baglam.Hesaplar.Find(hesapId) ?? throw new GecersizGirdiException("Hesap bulunamadı.");
+        if (_baglam.Krediler.Any(k => k.HesapId == hesapId && (k.Durum == KrediDurumu.Aktif || k.Durum == KrediDurumu.Basvuru)))
+            throw new BankaException("Bu hesaba bağlı bir kredi ya da kredi başvurusu var. O kapanmadan hesap kapatılamaz.");
         _baglam.TekIslemde(() =>
         {
             hesap.Kapat(_saat());
