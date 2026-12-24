@@ -41,7 +41,7 @@ public class TaksitAdimi(BankaDbContext baglam) : IGunSonuAdimi
 
         if (krediler.Count == 0)
             return "Vadesi gelen taksit yok.";
-        return $"{odenen} taksit tahsil edildi ({toplam.ToString("N2", Tr)} TL)" +
-               (geciken > 0 ? $", {geciken} kredide taksit gecikmede." : ".");
+        string tahsilat = odenen == 0 ? "Taksit tahsil edilemedi" : $"{odenen} taksit tahsil edildi ({toplam.ToString("N2", Tr)} TL)";
+        return tahsilat + (geciken > 0 ? $", {geciken} kredide taksit gecikmede." : ".");
     }
 }

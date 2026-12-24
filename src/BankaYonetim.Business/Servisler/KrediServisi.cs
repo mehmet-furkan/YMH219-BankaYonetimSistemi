@@ -24,7 +24,7 @@ public enum KrediSuzgeci { Basvurular, Aktif, Geciken, Tumu }
 
 /// <summary>Krediler ekranının bir satırı.</summary>
 public record KrediSatiri(int Id, string KrediNo, int MusteriId, string Musteri, string Iban, DateTime BasvuruZamani, decimal Tutar, int VadeAy,
-    decimal FaizYuzdesi, decimal AylikTaksit, decimal KalanAnapara, string Odenen, DateTime? SonrakiVade, decimal SonrakiOdeme, int GecikenGun,
+    decimal FaizYuzdesi, decimal AylikTaksit, decimal KalanAnapara, string Odenen, int SonrakiSira, DateTime? SonrakiVade, decimal SonrakiOdeme, int GecikenGun,
     int Puan, string Basvuran, KrediDurumu Durum, string KararNotu)
 {
     public string DurumAdi => Durum switch
@@ -69,8 +69,8 @@ public class KrediServisi
             throw new GecersizGirdiException($"Bu tutar için vade {EnAzVade} ile {enCokVade} ay arasında olmalı.");
         if (b.AylikFaiz is <= 0 or > 0.10m)
             throw new GecersizGirdiException("Aylık faiz %0 ile %10 arasında olmalı.");
-        if (b.DigerTaksitler < 0)
-            throw new GecersizGirdiException("Diğer taksitler negatif olamaz.");
+        if (b.DigerTaksitler < 0 || b.DigerTaksitler > Hesap.EnYuksekTekIslem || b.AylikGelir > Hesap.EnYuksekTekIslem)
+            throw new GecersizGirdiException($"Gelir ve diğer taksitler 0 ile {Hesap.EnYuksekTekIslem.ToString("N0", Tr)} TL arasında olmalı.");
 
         var plan = KrediHesaplayici.OdemePlani(b.Tutar, b.VadeAy, b.AylikFaiz, _isGunu.Bugun);
         var (bizdeki, gecikme) = MusteriGecmisi(b.MusteriId);
@@ -140,11 +140,14 @@ public class KrediServisi
     /// <summary>
     /// Sıradaki taksiti bağlı hesaptan tahsil eder; gecikmişse gecikme bedelini de alır. Yalnızca tam taksit ödenir.
     /// </summary>
+    /// <param name="taksitSirasi">Ekranda görülüp onaylanan taksit. Bu arada ödendiyse sıradaki taksit yanlışlıkla çekilmez.</param>
     /// <returns>Hesaptan çekilen toplam.</returns>
-    public decimal TaksitOde(int krediId, Personel personel)
+    public decimal TaksitOde(int krediId, int taksitSirasi, Personel personel)
     {
         _isGunu.IslemeAcikOlmali();
         var kredi = Getir(krediId);
+        if (kredi.SiradakiTaksit is { } sirada && sirada.Sira != taksitSirasi)
+            throw new KayitDegistiException();
         if (kredi.Durum == KrediDurumu.Aktif && kredi.SiradakiTaksit is { } taksit &&
             taksit.VadeTarihi > _isGunu.Bugun.AddDays(ErkenOdemeGunu))
             throw new BankaException($"Sıradaki taksitin vadesi {taksit.VadeTarihi:dd.MM.yyyy}; bu kadar erken ödeme alınmıyor.");
@@ -191,7 +194,7 @@ public class KrediServisi
             return new KrediSatiri(k.Id, k.KrediNo, k.MusteriId, k.Musteri!.GorunenAd, IbanYardimcisi.Bicimle(k.Hesap!.Iban), k.BasvuruZamani,
                 k.Tutar, k.VadeAy, k.AylikFaiz * 100m, taksit, k.KalanAnapara,
                 k.Taksitler.Count == 0 ? "" : $"{k.Taksitler.Count(t => t.Odendi)}/{k.VadeAy}",
-                sonraki?.VadeTarihi, sonraki is null ? 0m : sonraki.Tutar + sonraki.GecikmeBedeli(bugun, k.AylikFaiz),
+                sonraki?.Sira ?? 0, sonraki?.VadeTarihi, sonraki is null ? 0m : sonraki.Tutar + sonraki.GecikmeBedeli(bugun, k.AylikFaiz),
                 sonraki?.GecikenGun(bugun) ?? 0, k.Puan, k.Basvuran!.AdSoyad, k.Durum, k.KararNotu);
         }).ToList();
     }

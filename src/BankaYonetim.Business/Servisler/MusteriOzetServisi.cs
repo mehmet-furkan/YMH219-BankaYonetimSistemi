@@ -19,10 +19,9 @@ public class MusteriOzetServisi(BankaDbContext baglam, IHesapServisi hesaplar, I
     {
         var m = baglam.Musteriler.AsNoTracking().Include(x => x.Sube).FirstOrDefault(x => x.Id == musteriId)
             ?? throw new GecersizGirdiException("Müşteri bulunamadı.");
-        // Müşteri no her müşteride farklı olduğu için arama metni olarak kullanılabilir.
-        var hesapListesi = hesaplar.Listele(m.MusteriNo, kapalilariDeGetir: true);
+        var hesapListesi = hesaplar.Listele(null, kapalilariDeGetir: true).Where(h => h.MusteriId == musteriId).ToList();
         var krediListesi = krediler.Listele(KrediSuzgeci.Tumu, musteriId);
-        var sonIslemler = islemler.Listele(new IslemSuzgeci { Metin = m.MusteriNo, EnFazlaSatir = SonIslemSayisi });
+        var sonIslemler = islemler.Listele(new IslemSuzgeci { MusteriId = musteriId, EnFazlaSatir = SonIslemSayisi });
         int supheli = baglam.Islemler.Count(i => i.Hesap!.MusteriId == musteriId
             && i.RiskPuani >= Islem.SupheliEsigi && i.IncelemeDurumu == IncelemeDurumu.Bekliyor);
 

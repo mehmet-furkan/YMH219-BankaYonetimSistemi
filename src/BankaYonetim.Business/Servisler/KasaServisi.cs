@@ -21,7 +21,7 @@ public interface IKasa
 public record KasaSatiri(int OturumId, DateTime IsTarihi, string Personel, string ParaBirimi, decimal Acilis, decimal Giris,
     decimal Cikis, decimal Beklenen, decimal? Sayilan, decimal? Fark, bool Acik, string Aciklama)
 {
-    public string Durum => Acik ? "Açık" : Fark == 0 ? "Kapandı" : Fark > 0 ? "Fazla" : "Açık verdi";
+    public string Durum => Acik ? "Açık" : Fark == 0 ? "Kapandı" : Fark > 0 ? "Fazla çıktı" : "Eksik çıktı";
 }
 
 /// <summary>Personelin günlük nakit kasası: açılış, sayım ve kapanış.</summary>

@@ -132,7 +132,7 @@ public partial class KredilerControl : XtraUserControl, IYenilenebilir
             $"Tutar {s.Iban} hesabından çekilecek. Devam edilsin mi?",
             "Taksit tahsilatı", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
         if (cevap == DialogResult.Yes)
-            Yap(() => _servis.TaksitOde(s.Id, _personel), "Taksit tahsil edilemedi", "Taksit tahsil edildi.");
+            Yap(() => _servis.TaksitOde(s.Id, s.SonrakiSira, _personel), "Taksit tahsil edilemedi", "Taksit tahsil edildi.");
     }
 
     private void Yap(Action islem, string hataBasligi, string? basari)

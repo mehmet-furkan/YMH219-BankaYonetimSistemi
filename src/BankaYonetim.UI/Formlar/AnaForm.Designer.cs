@@ -69,8 +69,8 @@ partial class AnaForm
             aceGrupGenel, aceGrupMusteri, aceGrupGise, aceGrupKontrol, aceGrupYonetim });
         accordion.ExpandElementMode = DevExpress.XtraBars.Navigation.ExpandElementMode.Multiple;
         accordion.ExpandGroupOnHeaderClick = false;
-        accordion.GroupHeight = 42;
-        accordion.ItemHeight = 46;
+        accordion.GroupHeight = 34;
+        accordion.ItemHeight = 38;
         accordion.Name = "accordion";
         accordion.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Touch;
         accordion.ShowGroupExpandButtons = false;

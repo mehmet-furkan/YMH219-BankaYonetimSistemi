@@ -10,6 +10,8 @@ public record IslemSuzgeci
 {
     public DateTime? Baslangic { get; init; }
     public DateTime? Bitis { get; init; }
+    /// <summary>Verilirse yalnızca bu müşterinin hesaplarındaki işlemler gelir.</summary>
+    public int? MusteriId { get; init; }
     public IslemTuru? Tur { get; init; }
     public decimal? EnAzTutar { get; init; }
     public decimal? EnCokTutar { get; init; }

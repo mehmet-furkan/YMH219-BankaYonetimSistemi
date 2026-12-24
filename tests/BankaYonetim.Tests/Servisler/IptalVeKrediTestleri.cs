@@ -202,6 +202,7 @@ public class KrediServisiTestleri : SubeTestTabani
         Assert.Throws<GecersizGirdiException>(() => _krediler.Onizle(Basvuru(250_000.01m, 36)));
         _krediler.Onizle(Basvuru(250_000.01m, 24));
         Assert.Throws<GecersizGirdiException>(() => _krediler.Onizle(Basvuru(gelir: 0m)));
+        Assert.Throws<GecersizGirdiException>(() => _krediler.Onizle(Basvuru() with { DigerTaksitler = decimal.MaxValue }));
     }
 
     [Fact]
@@ -249,7 +250,9 @@ public class KrediServisiTestleri : SubeTestTabani
         GunuGetir(k.Taksitler[0].VadeTarihi);
         Assert.Equal(101_000m, Bakiye(_hesap.Id)); // vade günü henüz kapanmadı
 
-        Assert.Equal(taksit, _krediler.TaksitOde(k.Id, Gise)); // müşteri vade günü elle ödedi, gecikme yok
+        // İkinci pencere eski bilgisiyle aynı taksiti yeniden isterse sıradaki taksit çekilmez.
+        Assert.Equal(taksit, _krediler.TaksitOde(k.Id, 1, Gise)); // müşteri vade günü elle ödedi, gecikme yok
+        Assert.Throws<KayitDegistiException>(() => _krediler.TaksitOde(k.Id, 1, Gise));
         GunuGetir(Simdi.AddDays(3));
         Assert.Equal(101_000m - taksit, Bakiye(_hesap.Id));
 
@@ -269,14 +272,14 @@ public class KrediServisiTestleri : SubeTestTabani
         var ilk = k.Taksitler[0];
         GunuGetir(ilk.VadeTarihi.AddDays(10));
         Assert.Equal(10, Assert.Single(_krediler.Listele(KrediSuzgeci.Geciken)).GecikenGun);
-        Assert.Throws<YetersizBakiyeException>(() => _krediler.TaksitOde(k.Id, Gise));
+        Assert.Throws<YetersizBakiyeException>(() => _krediler.TaksitOde(k.Id, 1, Gise));
         Assert.Equal(0m, Bakiye(_hesap.Id)); // yarım tahsilat yok
 
         KasaAc();
         Islemler.ParaYatir(_hesap.Iban, 50_000m, "", Gise);
         decimal faiz = KrediHesaplayici.Yuvarla(ilk.Anapara * 0.035m * 1.30m * 10 / 30m);
         decimal gecikme = faiz + 2 * KrediHesaplayici.Yuvarla(faiz * 0.15m);
-        Assert.Equal(ilk.Tutar + gecikme, _krediler.TaksitOde(k.Id, Gise));
+        Assert.Equal(ilk.Tutar + gecikme, _krediler.TaksitOde(k.Id, 1, Gise));
         Assert.Empty(_krediler.Listele(KrediSuzgeci.Geciken));
 
         // Geç ödeme bir sonraki başvurunun puanını düşürür.
@@ -289,12 +292,12 @@ public class KrediServisiTestleri : SubeTestTabani
     {
         var k = OnayliKredi(5_000m, 3);
         Assert.Throws<BankaException>(() => Hesaplar.Kapat(_hesap.Id));
-        _krediler.TaksitOde(k.Id, Gise);
-        Assert.Throws<BankaException>(() => _krediler.TaksitOde(k.Id, Gise)); // ikinci taksite 31 günden çok var
+        _krediler.TaksitOde(k.Id, 1, Gise);
+        Assert.Throws<BankaException>(() => _krediler.TaksitOde(k.Id, 2, Gise)); // ikinci taksite 31 günden çok var
         GunuGetir(k.Taksitler[2].VadeTarihi.AddDays(1));
 
         Assert.Equal(KrediDurumu.Kapandi, _krediler.Detay(k.Id).Durum);
-        Assert.Throws<BankaException>(() => _krediler.TaksitOde(k.Id, Gise));
+        Assert.Throws<BankaException>(() => _krediler.TaksitOde(k.Id, 3, Gise));
         KasaAc();
         Islemler.ParaCek(_hesap.Iban, Bakiye(_hesap.Id), "", Gise);
         Hesaplar.Kapat(_hesap.Id);
@@ -331,7 +334,9 @@ public class MusteriOzetServisiTestleri : SubeTestTabani
         int diger = new MusteriServisi(Baglam, Saat).Ekle(YeniBireysel(2)).Id;
         var h = Hesaplar.VadesizAc(Musteri, Gise, 1_000m);
         Hesaplar.DovizAc(Musteri, Gise, ParaBirimi.USD);
-        Hesaplar.VadesizAc(diger, Gise, 9_999m);
+        var baska = Hesaplar.VadesizAc(diger, Gise, 9_999m);
+        string no = Baglam.Musteriler.Find(Musteri)!.MusteriNo;
+        Islemler.ParaYatir(baska.Iban, 1m, no + " adına", Gise); // açıklamada numarası geçse de onun işlemi değil
         var krediler = new KrediServisi(Baglam, IsGunu, Denetim);
         var k = krediler.Basvur(new KrediBasvurusu(Musteri, h.Id, 60_000m, 12, 0.035m, 90_000m, 0m), Gise);
         krediler.Onayla(k.Id, Admin);

@@ -166,6 +166,8 @@ public class IslemServisi : IIslemServisi
             var ertesiGun = bit.Date.AddDays(1); // bitiş günü de dahil
             sorgu = sorgu.Where(i => i.Tarih < ertesiGun);
         }
+        if (suzgec.MusteriId is int musteriId)
+            sorgu = sorgu.Where(i => i.Hesap!.MusteriId == musteriId);
         if (suzgec.Tur is IslemTuru tur)
             sorgu = sorgu.Where(i => i.Tur == tur);
 

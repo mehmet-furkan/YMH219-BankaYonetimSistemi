@@ -38,7 +38,7 @@ partial class KrediBasvuruFormu
         Duzen.Satir(grpBilgi, "Aylık faiz (%)", spnFaiz, 4, 200);
         Duzen.Satir(grpBilgi, "Aylık gelir (TL)", spnGelir, 5, 200);
         Duzen.Satir(grpBilgi, "Diğer taksitler", spnDiger, 6, 200);
-        grpBilgi.Controls.Add(new LabelControl { Text = "250.000 TL'ye kadar 36, üstünde 24 ay", Location = new Point(352, 153) });
+        grpBilgi.Controls.Add(new LabelControl { Text = "250.000 TL üstünde en çok 24", Location = new Point(352, 153) });
         grpBilgi.Controls.Add(new LabelControl { Text = "başka bankalardaki aylık toplam", Location = new Point(352, 261) });
         foreach (var kutu in new[] { lueMusteri, lueHesap })
         {
