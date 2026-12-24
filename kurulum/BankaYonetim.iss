@@ -3,7 +3,7 @@
 ; Yönetici izni istemez; uygulama yalnızca kuran kullanıcı için kurulur.
 
 #define UygulamaAdi "Banka Yönetim Sistemi"
-#define Surum "1.2.0"
+#define Surum "2.0.0"
 #define ExeAdi "BankaYonetim.UI.exe"
 
 [Setup]

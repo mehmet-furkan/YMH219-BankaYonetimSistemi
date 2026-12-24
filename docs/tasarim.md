@@ -224,4 +224,18 @@ Uygulamayı gerçek bir şubenin işleyişine yaklaştırmak için piyasadaki si
 
 **Eski veritabanı:** ilk sürümde vadeli hesaba sonradan para eklenebiliyordu. Taşıma sırasında böyle hesaplar yönetici incelemesine ayrılır, diğerlerine "vadesize aktar" talimatı yazılır; böylece kimsenin parası sorulmadan yeniden vadeye bağlanmaz.
 
-**Sıradaki sürüm (2.0):** kasa, işlem iptali, ihtiyaç kredisi ve müşteri özeti.
+## 15. Sürüm 2.0 (24 Aralık)
+
+| Parça | Kural |
+|---|---|
+| Kasa (`KasaOturumu`, `KasaBakiyesi`) | Kişi başına tek açık kasa, üç para birimi. Nakit hareket, hesap hareketiyle aynı veritabanı işleminde yazılır. Sayımda fark varsa açıklama zorunlu. Açık kasa varken gün kapanmaz. |
+| İptal (`IptalServisi`) | Yönetici, aynı iş gününde, gerekçeyle. Para harcandıysa ya da kasa kapandıysa iptal edilemez. İptal edilen tutar günlük limitten düşülür. Faiz, kredi ve iptal kayıtları iptal edilemez. |
+| Kredi (`Kredi`, `KrediTaksiti`) | Yalnızca bireysel müşteriye ihtiyaç kredisi. Eşit taksit; kuruş farkı son taksitte. Yalnızca tam taksit ödenir. Ödenmeyen taksit gecikmede kalır, gecikme bedeli anaparadan hesaplanır. |
+| Puan kartı (`KrediPuanKarti`) | Gelir 20, mevcut taksitler 20, toplam taksit yükü 40, ödeme geçmişi 20 puan. Karar yöneticinindir. |
+| Oranlar (`BankaOranlari`) | KKDF ve BSMV %15; azami vade 250.000 TL'ye kadar 36, üstünde 24 ay; gecikme faizi sözleşme faizinin 1,30 katı. |
+
+**Gün sonu sırası:** kasa kontrolü → bekleyen onaylar → kredi taksitleri → vadeler. Taksitler kapanan günün, vadeler açılan günün kaydıdır.
+
+**Neden kredi puanında ikinci bir yapay zekâ modeli yok?** Gerçek geri ödeme verisi olmadan eğitilen model, yalnızca bizim yazdığımız kuralları geri öğrenirdi.
+
+**Yapılmayanlar:** döviz alış-satış, erken ödeme indirimi, kısmi taksit, kart ve ATM.

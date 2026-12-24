@@ -1,5 +1,5 @@
 ﻿# Kurulum dosyasını üretir: önce uygulamayı .NET ile birlikte yayınlar, sonra Inno Setup betiğini derler.
-# Çıktı: artifacts\kurulum\BankaYonetim-Kurulum-1.2.0.exe (artifacts klasörü repoya girmez).
+# Çıktı: artifacts\kurulum\BankaYonetim-Kurulum-2.0.0.exe (artifacts klasörü repoya girmez).
 # Gerekenler: .NET 10 SDK, DevExpress 26.1 yerel NuGet kaynağı, Inno Setup 6.
 $ErrorActionPreference = 'Stop'
 $kok = Split-Path $PSScriptRoot
