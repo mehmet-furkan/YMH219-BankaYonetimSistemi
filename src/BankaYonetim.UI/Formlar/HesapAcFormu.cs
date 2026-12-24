@@ -4,6 +4,7 @@ using BankaYonetim.Entities;
 using BankaYonetim.Entities.Dogrulama;
 using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.Entities.Hesaplar;
+using BankaYonetim.UI.Ortak;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.DXErrorProvider;
 
@@ -39,8 +40,9 @@ public partial class HesapAcFormu : XtraForm
 
         rgTur.EditValue = HesapTuruSecimi.Vadesiz;
         rgBirim.EditValue = ParaBirimi.USD;
-        deVadeBitis.EditValue = DateTime.Today.AddMonths(3);
-        deVadeBitis.Properties.MinValue = DateTime.Today.AddDays(1);
+        rgTalimat.EditValue = VadeTalimati.Yenile;
+        deVadeBitis.EditValue = Takvim.Bugun.AddMonths(3);
+        deVadeBitis.Properties.MinValue = Takvim.Bugun.AddDays(1);
 
         dogrulayici.SetValidationRule(lueMusteri, new ConditionValidationRule
         {
@@ -77,7 +79,7 @@ public partial class HesapAcFormu : XtraForm
     {
         if (SeciliTur != HesapTuruSecimi.Vadeli)
             return;
-        if (deVadeBitis.EditValue is not DateTime vade || vade.Date <= DateTime.Today)
+        if (deVadeBitis.EditValue is not DateTime vade || vade.Date <= Takvim.Bugun)
         {
             lblOnizleme.Text = "Vade bitiş tarihi bugünden sonra olmalı.";
             return;
@@ -85,7 +87,7 @@ public partial class HesapAcFormu : XtraForm
 
         decimal anapara = spnIlkYatirma.Value;
         var faiz = _hesaplar.VadeSonuFaizi(anapara, spnFaiz.Value / 100m, vade);
-        int gun = (vade.Date - DateTime.Today).Days;
+        int gun = (vade.Date - Takvim.Bugun).Days;
         lblOnizleme.Text = anapara <= 0
             ? $"Vade {gun} gün. Faiz önizlemesi için ilk yatırma tutarını girin."
             : $"Vade {gun} gün. Faiz: {faiz.Brut:c2}, stopaj: {faiz.Stopaj:c2}\nVade sonunda ele geçen: {anapara + faiz.Net:c2}";
@@ -107,8 +109,8 @@ public partial class HesapAcFormu : XtraForm
             AcilanHesap = SeciliTur switch
             {
                 HesapTuruSecimi.Vadeli => _hesaplar.VadeliAc(musteriId, _personel,
-                    deVadeBitis.EditValue is DateTime vade ? vade : DateTime.Today,
-                    spnFaiz.Value / 100m, ilkYatirma),
+                    deVadeBitis.EditValue is DateTime vade ? vade : Takvim.Bugun,
+                    spnFaiz.Value / 100m, ilkYatirma, (VadeTalimati)rgTalimat.EditValue),
                 HesapTuruSecimi.Doviz => _hesaplar.DovizAc(musteriId, _personel,
                     (ParaBirimi)rgBirim.EditValue, ilkYatirma),
                 _ => _hesaplar.VadesizAc(musteriId, _personel, ilkYatirma, spnGunlukLimit.Value)

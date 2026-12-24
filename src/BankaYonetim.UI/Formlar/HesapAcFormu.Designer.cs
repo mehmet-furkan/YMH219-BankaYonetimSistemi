@@ -30,6 +30,7 @@ partial class HesapAcFormu
         grpVadeli = new GroupControl();
         deVadeBitis = new DateEdit();
         spnFaiz = new SpinEdit();
+        rgTalimat = new RadioGroup();
         lblOnizleme = new LabelControl();
         grpDoviz = new GroupControl();
         rgBirim = new RadioGroup();
@@ -100,9 +101,17 @@ partial class HesapAcFormu
         spnFaiz.Value = 40m;
         spnFaiz.EditValueChanged += Onizleme_Degisti;
         deVadeBitis.EditValueChanged += Onizleme_Degisti;
+        Satir(grpVadeli, "Vade sonunda", rgTalimat, 2);
+        rgTalimat.Name = "rgTalimat";
+        rgTalimat.Properties.Columns = 2;
+        rgTalimat.Properties.Items.AddRange(new RadioGroupItem[]
+        {
+            new(VadeTalimati.Yenile, "Faiziyle yenile"), new(VadeTalimati.VadesizeAktar, "Vadesize aktar")
+        });
+        rgTalimat.Size = new Size(320, 30);
         lblOnizleme.Appearance.ForeColor = Color.SeaGreen;
         lblOnizleme.AutoSizeMode = LabelAutoSizeMode.None;
-        lblOnizleme.Location = new Point(12, 107);
+        lblOnizleme.Location = new Point(12, 146);
         lblOnizleme.Name = "lblOnizleme";
         lblOnizleme.Size = new Size(456, 36);
         lblOnizleme.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
@@ -131,7 +140,7 @@ partial class HesapAcFormu
         //
         // grpIlkYatirma: her tür için ortak
         //
-        grpIlkYatirma.Location = new Point(12, 250);
+        grpIlkYatirma.Location = new Point(12, 290);
         grpIlkYatirma.Name = "grpIlkYatirma";
         grpIlkYatirma.Size = new Size(480, 72);
         grpIlkYatirma.Text = "Açılış";
@@ -147,7 +156,7 @@ partial class HesapAcFormu
         //
         // Düğmeler
         //
-        btnAc.Location = new Point(292, 336);
+        btnAc.Location = new Point(292, 376);
         btnAc.Name = "btnAc";
         btnAc.Size = new Size(96, 30);
         btnAc.Text = "Hesabı aç";
@@ -155,7 +164,7 @@ partial class HesapAcFormu
         btnAc.Click += btnAc_Click;
         btnVazgec.CausesValidation = false;
         btnVazgec.DialogResult = DialogResult.Cancel;
-        btnVazgec.Location = new Point(396, 336);
+        btnVazgec.Location = new Point(396, 376);
         btnVazgec.Name = "btnVazgec";
         btnVazgec.Size = new Size(96, 30);
         btnVazgec.Text = "Vazgeç";
@@ -166,7 +175,7 @@ partial class HesapAcFormu
         AcceptButton = btnAc;
         CancelButton = btnVazgec;
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(504, 380);
+        ClientSize = new Size(504, 420);
         Controls.Add(lblMusteri);
         Controls.Add(lueMusteri);
         Controls.Add(lblTur);
@@ -192,7 +201,7 @@ partial class HesapAcFormu
     private static void Grup(GroupControl grup, string baslik, int sira)
     {
         grup.Location = new Point(12, 92);
-        grup.Size = new Size(480, 150);
+        grup.Size = new Size(480, 190);
         grup.Text = baslik;
         grup.TabIndex = sira;
     }
@@ -232,6 +241,7 @@ partial class HesapAcFormu
     private GroupControl grpVadeli = null!;
     private DateEdit deVadeBitis = null!;
     private SpinEdit spnFaiz = null!;
+    private RadioGroup rgTalimat = null!;
     private LabelControl lblOnizleme = null!;
     private GroupControl grpDoviz = null!;
     private RadioGroup rgBirim = null!;

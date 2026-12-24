@@ -22,8 +22,8 @@ public partial class HesapDokumuControl : XtraUserControl, IYenilenebilir
         _hesaplar = hesaplar;
         _dokum = dokum;
         HesapSecici.Ayarla(lueHesap);
-        deBitis.DateTime = DateTime.Today;
-        deBaslangic.DateTime = DateTime.Today.AddMonths(-1);
+        deBitis.DateTime = Takvim.Bugun;
+        deBaslangic.DateTime = Takvim.Bugun.AddMonths(-1);
         Yenile();
     }
 

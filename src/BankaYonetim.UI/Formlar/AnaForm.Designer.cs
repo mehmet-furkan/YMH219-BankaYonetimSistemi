@@ -22,13 +22,17 @@ partial class AnaForm
         aceGrupGenel = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         acePanel = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceMusteriler = new DevExpress.XtraBars.Navigation.AccordionControlElement();
-        aceGrupHesap = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceGrupMusteri = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceGrupGise = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceHesaplar = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceParaIslemleri = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceHavale = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceIslemGecmisi = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceDokum = new DevExpress.XtraBars.Navigation.AccordionControlElement();
-        aceGrupYapayZeka = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceGrupKontrol = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceOnayMerkezi = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceGunSonu = new DevExpress.XtraBars.Navigation.AccordionControlElement();
+        aceDenetim = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceSupheliIslemler = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         aceGrupYonetim = new DevExpress.XtraBars.Navigation.AccordionControlElement();
         acePersonel = new DevExpress.XtraBars.Navigation.AccordionControlElement();
@@ -60,7 +64,7 @@ partial class AnaForm
         accordion.Appearance.AccordionControl.Options.UseBackColor = true;
         accordion.Dock = DockStyle.Fill;
         accordion.Elements.AddRange(new DevExpress.XtraBars.Navigation.AccordionControlElement[] {
-            aceGrupGenel, aceGrupHesap, aceGrupYapayZeka, aceGrupYonetim });
+            aceGrupGenel, aceGrupMusteri, aceGrupGise, aceGrupKontrol, aceGrupYonetim });
         accordion.ExpandElementMode = DevExpress.XtraBars.Navigation.ExpandElementMode.Multiple;
         accordion.ExpandGroupOnHeaderClick = false;
         accordion.GroupHeight = 42;
@@ -69,20 +73,24 @@ partial class AnaForm
         accordion.ScrollBarMode = DevExpress.XtraBars.Navigation.ScrollBarMode.Touch;
         accordion.ShowGroupExpandButtons = false;
         accordion.ElementClick += accordion_ElementClick;
-        Grup(aceGrupGenel, "Genel", acePanel, aceMusteriler);
+        Grup(aceGrupGenel, "Genel", acePanel);
         Oge(acePanel, "Panel");
+        Grup(aceGrupMusteri, "Müşteriler", aceMusteriler, aceHesaplar, aceDokum);
         Oge(aceMusteriler, "Müşteriler");
-        Grup(aceGrupHesap, "Hesap işlemleri", aceHesaplar, aceParaIslemleri, aceHavale, aceIslemGecmisi, aceDokum);
         Oge(aceHesaplar, "Hesaplar");
+        Oge(aceDokum, "Hesap Dökümü");
+        Grup(aceGrupGise, "Gişe", aceParaIslemleri, aceHavale, aceIslemGecmisi);
         Oge(aceParaIslemleri, "Para Yatır / Çek");
         Oge(aceHavale, "Havale");
         Oge(aceIslemGecmisi, "İşlem Geçmişi");
-        Oge(aceDokum, "Hesap Dökümü");
-        Grup(aceGrupYapayZeka, "Yapay zekâ", aceSupheliIslemler);
+        Grup(aceGrupKontrol, "Kontrol", aceOnayMerkezi, aceSupheliIslemler, aceGunSonu);
+        Oge(aceOnayMerkezi, "Onay Merkezi");
         Oge(aceSupheliIslemler, "Şüpheli İşlemler");
-        Grup(aceGrupYonetim, "Yönetim", acePersonel, aceSubeler);
+        Oge(aceGunSonu, "Gün Sonu");
+        Grup(aceGrupYonetim, "Yönetim", acePersonel, aceSubeler, aceDenetim);
         Oge(acePersonel, "Personel");
         Oge(aceSubeler, "Şubeler");
+        Oge(aceDenetim, "Denetim Kaydı");
         //
         // ustCubuk: şube, tema, oturumu kapat, çıkış
         //
@@ -138,13 +146,17 @@ partial class AnaForm
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupGenel = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement acePanel = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceMusteriler = null!;
-    private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupHesap = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupMusteri = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupGise = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceHesaplar = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceParaIslemleri = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceHavale = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceIslemGecmisi = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceDokum = null!;
-    private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupYapayZeka = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupKontrol = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceOnayMerkezi = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceGunSonu = null!;
+    private DevExpress.XtraBars.Navigation.AccordionControlElement aceDenetim = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceSupheliIslemler = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement aceGrupYonetim = null!;
     private DevExpress.XtraBars.Navigation.AccordionControlElement acePersonel = null!;

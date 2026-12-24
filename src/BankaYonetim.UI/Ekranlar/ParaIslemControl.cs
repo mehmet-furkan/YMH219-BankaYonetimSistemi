@@ -18,13 +18,15 @@ public partial class ParaIslemControl : XtraUserControl, IYenilenebilir
 
     private readonly IHesapServisi _hesaplar;
     private readonly IIslemServisi _islemler;
+    private readonly OnayServisi _onaylar;
     private readonly Personel _personel;
 
-    public ParaIslemControl(IHesapServisi hesaplar, IIslemServisi islemler, Personel personel)
+    public ParaIslemControl(IHesapServisi hesaplar, IIslemServisi islemler, OnayServisi onaylar, Personel personel)
     {
         InitializeComponent();
         _hesaplar = hesaplar;
         _islemler = islemler;
+        _onaylar = onaylar;
         _personel = personel;
 
         HesapSecici.Ayarla(lueHesap);
@@ -61,10 +63,12 @@ public partial class ParaIslemControl : XtraUserControl, IYenilenebilir
         lblBirim.Text = h.ParaBirimi;
         string kural = h switch
         {
-            { VadeBitis: DateTime vade } when vade.Date > DateTime.Today =>
-                $"Vadeli hesap: vade {vade:dd.MM.yyyy} tarihinde dolar, o güne kadar para çekilemez.",
+            { VadeBitis: DateTime vade } when vade.Date > Takvim.Bugun =>
+                $"Vadeli hesap: vade {vade:dd.MM.yyyy} tarihinde dolar, o güne kadar para eklenemez ve çekilemez.",
+            { VadeBitis: not null } =>
+                "Vadesi dolan hesap: faiz gün sonunda işlenir. Vadeli hesaba para eklenemez.",
             { GunlukLimit: decimal limit } =>
-                $"Günlük çekme + havale limiti: {limit:n2} {h.ParaBirimi} (yönetici yetkisinde uygulanmaz).",
+                $"Günlük çekme + havale limiti: {limit:n2} {h.ParaBirimi} (gişede aşılırsa yönetici onayı istenir).",
             _ => ""
         };
         lblBilgi.Text = $"{h.MusteriNo} - {h.MusteriAdi}   •   {h.Tur} hesap\n" +
@@ -99,6 +103,12 @@ public partial class ParaIslemControl : XtraUserControl, IYenilenebilir
                 ? _islemler.ParaYatir(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel)
                 : _islemler.ParaCek(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel);
         }
+        catch (OnayGerekliException hata)
+        {
+            if (OnayaGonder.Sor(this, hata, () => _onaylar.CekmeIste(hesap.Iban, tutar, txtAciklama.Text.Trim(), _personel, hata)))
+                Temizle();
+            return;
+        }
         catch (BankaException hata)
         {
             XtraMessageBox.Show(this, hata.Message, "İşlem yapılamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -110,6 +120,11 @@ public partial class ParaIslemControl : XtraUserControl, IYenilenebilir
         XtraMessageBox.Show(this, $"İşlem tamamlandı.\n\nYeni bakiye: {yeniBakiye:n2} {hesap.ParaBirimi}",
             btnUygula.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
         RiskUyarisi.GerekirseGoster(this, islem);
+        Temizle();
+    }
+
+    private void Temizle()
+    {
         spnTutar.Value = 0;
         txtAciklama.Text = "";
     }

@@ -1,3 +1,4 @@
+using BankaYonetim.Business.GunSonu;
 using BankaYonetim.Business.Servisler;
 using BankaYonetim.Business.YapayZeka;
 using BankaYonetim.Data;
@@ -23,12 +24,17 @@ public partial class AnaForm : XtraForm
     /// <summary>Kullanıcı "Oturumu kapat"a bastıysa true; Program giriş ekranını yeniden açar.</summary>
     public bool OturumKapatildi { get; private set; }
 
-    public AnaForm(BankaDbContext baglam, Personel personel, RiskServisi risk)
+    private readonly IsGunuServisi _isGunu;
+    private readonly DenetimServisi _denetim;
+
+    public AnaForm(BankaDbContext baglam, Personel personel, RiskServisi risk, IsGunuServisi isGunu, DenetimServisi denetim)
     {
         InitializeComponent();
         _baglam = baglam;
         _personel = personel;
         _risk = risk;
+        _isGunu = isGunu;
+        _denetim = denetim;
 
         // Menü öğelerine hangi ekranı açacaklarını Tag üzerinden bağlıyoruz.
         acePanel.Tag = "Panel";
@@ -41,8 +47,11 @@ public partial class AnaForm : XtraForm
         aceSupheliIslemler.Tag = "Şüpheli İşlemler";
         acePersonel.Tag = "Personel";
         aceSubeler.Tag = "Şubeler";
+        aceOnayMerkezi.Tag = "Onay Merkezi";
+        aceGunSonu.Tag = "Gün Sonu";
+        aceDenetim.Tag = "Denetim Kaydı";
 
-        _menu = new MenuCizici(accordion) { RozetliOge = aceSupheliIslemler };
+        _menu = new MenuCizici(accordion);
         MenuSimgeleriniVer();
         RolaGoreMenuyuAyarla();
         KullaniciBilgileriniYaz();
@@ -61,6 +70,9 @@ public partial class AnaForm : XtraForm
         _menu.SimgeVer(aceSupheliIslemler, Simgeler.Uyari);
         _menu.SimgeVer(acePersonel, Simgeler.Personel);
         _menu.SimgeVer(aceSubeler, Simgeler.Sube);
+        _menu.SimgeVer(aceOnayMerkezi, Simgeler.Onay);
+        _menu.SimgeVer(aceGunSonu, Simgeler.GunSonu);
+        _menu.SimgeVer(aceDenetim, Simgeler.Denetim);
     }
 
     /// <summary>Açılışta Panel'den sonra açılacak ekranın adı (yalnızca Debug "--ekran" argümanı için).</summary>
@@ -74,25 +86,52 @@ public partial class AnaForm : XtraForm
 
         if (AcilisEkrani is not null && MenuOgesiBul(AcilisEkrani) is { } istenen)
             EkranAc(istenen);
+        else
+            GerideKalanGunuBildir();
+    }
+
+    /// <summary>Program birkaç gün açılmadıysa para işlemi yapılamaz; ne yapılacağı girişte söylenir.</summary>
+    private void GerideKalanGunuBildir()
+    {
+        int geride = _isGunu.GeridekiGun;
+        if (geride == 0)
+            return;
+        string durum = $"{_isGunu.Bugun:dd.MM.yyyy} iş günü henüz kapatılmamış ({geride} gün geride). " +
+                       "Bu günler kapatılmadan para işlemi yapılamaz.\n\n";
+        if (!_personel.AdminMi)
+            XtraMessageBox.Show(this, durum + "Yöneticinin gün sonunu çalıştırması gerekiyor.", "Gün sonu bekleniyor",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        else if (XtraMessageBox.Show(this, durum + "Gün Sonu ekranı açılsın mı?", "Gün sonu bekleniyor",
+                     MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+            EkranAc(aceGunSonu);
     }
 
     private AccordionControlElement? MenuOgesiBul(string anahtar) =>
         accordion.GetElements().FirstOrDefault(o => Equals(o.Tag, anahtar));
 
-    /// <summary>Sekme değişince menüde o ekran seçili görünür ve bekleyen şüpheli işlem sayısı tazelenir.</summary>
+    /// <summary>Sekme değişince menüde o ekran seçili görünür ve bekleyen iş sayıları tazelenir.</summary>
     protected override void OnMdiChildActivate(EventArgs e)
     {
         base.OnMdiChildActivate(e);
-        if (_menu is null)
-            return;
-        var secili = ActiveMdiChild is IcerikFormu acik ? MenuOgesiBul(acik.Anahtar) : null;
-        _menu.Guncelle(secili, new PanelServisi(_baglam).Ozet().BekleyenSupheli);
+        if (_menu is not null)
+            DurumuTazele();
     }
 
-    /// <summary>Yönetim menüsü (personel ve şube ekranları) yalnızca Admin rolüne görünür.</summary>
+    /// <summary>Menüdeki sayıları ve üst çubuktaki iş gününü yeniler (sekme değişince, onay ve gün sonundan sonra).</summary>
+    private void DurumuTazele()
+    {
+        var secili = ActiveMdiChild is IcerikFormu acik ? MenuOgesiBul(acik.Anahtar) : null;
+        _menu.Guncelle(secili,
+            (aceSupheliIslemler, new PanelServisi(_baglam, _isGunu.Simdi).Ozet().BekleyenSupheli),
+            (aceOnayMerkezi, OnayServisi().BekleyenSayisi(_personel)));
+        ustCubuk.GunYaz(_isGunu.Bugun, _isGunu.GeridekiGun, _isGunu.DemoTarihiMi);
+    }
+
+    /// <summary>Yönetim menüsü ve gün sonu yalnızca Admin rolüne görünür.</summary>
     private void RolaGoreMenuyuAyarla()
     {
         aceGrupYonetim.Visible = _personel.AdminMi;
+        aceGunSonu.Visible = _personel.AdminMi;
     }
 
     private void KullaniciBilgileriniYaz()
@@ -125,20 +164,30 @@ public partial class AnaForm : XtraForm
         form.Show();
     }
 
+    // Servisler ortak iş gününü ve denetim kaydını kullanacak şekilde tek yerde kurulur.
+    private HesapServisi HesapServisi() => new(_baglam, isGunu: _isGunu, denetim: _denetim);
+    private IslemServisi IslemServisi() => new(_baglam, risk: _risk, isGunu: _isGunu, denetim: _denetim);
+    private MusteriServisi MusteriServisi() => new(_baglam, _isGunu.Simdi, _denetim);
+    private OnayServisi OnayServisi() => new(_baglam, IslemServisi(), _isGunu, _denetim);
+    private SubeServisi SubeServisi() => new(_baglam, _personel, _denetim);
+
     /// <summary>Anahtara karşılık gelen ekranı oluşturur. Ekranlar yazıldıkça buraya eklenecek.</summary>
     private Control EkranOlustur(string anahtar) => anahtar switch
     {
-        "Panel" => new PanelEkraniControl(new PanelServisi(_baglam), new IslemServisi(_baglam)),
-        "Müşteriler" => new MusteriListesiControl(new MusteriServisi(_baglam), _personel.SubeId),
-        "Hesaplar" => new HesapListesiControl(new HesapServisi(_baglam), new MusteriServisi(_baglam), _personel),
-        "Para Yatır / Çek" => new ParaIslemControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
-        "Havale" => new HavaleControl(new HesapServisi(_baglam), new IslemServisi(_baglam, risk: _risk), _personel),
-        "İşlem Geçmişi" => new IslemGecmisiControl(new IslemServisi(_baglam)),
-        "Hesap Dökümü" => new HesapDokumuControl(new HesapServisi(_baglam), new DokumServisi(_baglam)),
-        "Şüpheli İşlemler" => new SupheliIslemlerControl(new SupheliIslemServisi(_baglam), _risk, _personel),
+        "Panel" => new PanelEkraniControl(new PanelServisi(_baglam, _isGunu.Simdi), IslemServisi()),
+        "Müşteriler" => new MusteriListesiControl(MusteriServisi(), _personel.SubeId),
+        "Hesaplar" => new HesapListesiControl(HesapServisi(), MusteriServisi(), _personel),
+        "Para Yatır / Çek" => new ParaIslemControl(HesapServisi(), IslemServisi(), OnayServisi(), _personel),
+        "Havale" => new HavaleControl(HesapServisi(), IslemServisi(), OnayServisi(), _personel),
+        "İşlem Geçmişi" => new IslemGecmisiControl(IslemServisi()),
+        "Hesap Dökümü" => new HesapDokumuControl(HesapServisi(), new DokumServisi(_baglam)),
+        "Onay Merkezi" => new OnayMerkeziControl(OnayServisi(), _personel, DurumuTazele),
+        "Şüpheli İşlemler" => new SupheliIslemlerControl(new SupheliIslemServisi(_baglam, _denetim), _risk, _personel),
+        "Gün Sonu" => new GunSonuControl(new GunSonuServisi(_baglam, _isGunu, _denetim), _isGunu, OnayServisi(), _personel, DurumuTazele),
         "Personel" => new PersonelControl(
-            new PersonelServisi(_baglam, new KimlikServisi(_baglam), _personel), new SubeServisi(_baglam, _personel)),
-        "Şubeler" => new SubeControl(new SubeServisi(_baglam, _personel)),
+            new PersonelServisi(_baglam, new KimlikServisi(_baglam), _personel, _denetim), SubeServisi()),
+        "Şubeler" => new SubeControl(SubeServisi()),
+        "Denetim Kaydı" => new DenetimControl(_denetim),
         _ => new HazirlaniyorControl(anahtar)
     };
 

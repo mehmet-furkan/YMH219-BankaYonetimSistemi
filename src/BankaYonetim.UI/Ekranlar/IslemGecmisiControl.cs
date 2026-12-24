@@ -31,8 +31,8 @@ public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
         cmbTur.EditValue = TumTurler;
 
         // Varsayılan: son 30 gün.
-        deBitis.EditValue = DateTime.Today;
-        deBaslangic.EditValue = DateTime.Today.AddDays(-30);
+        deBitis.EditValue = Takvim.Bugun;
+        deBaslangic.EditValue = Takvim.Bugun.AddDays(-30);
         spnEnAz.EditValue = null;   // boş kutu = sınır yok ("sınırsız" yazar)
         spnEnCok.EditValue = null;
 
@@ -74,8 +74,8 @@ public partial class IslemGecmisiControl : XtraUserControl, IYenilenebilir
     private void btnTemizle_Click(object? sender, EventArgs e)
     {
         _hazir = false;
-        deBaslangic.EditValue = DateTime.Today.AddDays(-30);
-        deBitis.EditValue = DateTime.Today;
+        deBaslangic.EditValue = Takvim.Bugun.AddDays(-30);
+        deBitis.EditValue = Takvim.Bugun;
         cmbTur.EditValue = TumTurler;
         spnEnAz.EditValue = null;
         spnEnCok.EditValue = null;

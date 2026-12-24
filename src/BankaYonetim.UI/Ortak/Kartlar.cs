@@ -58,33 +58,43 @@ public class KartPaneli : TemaliKontrol
     }
 }
 
-/// <summary>Panelin üstündeki şerit: dört özet sayı tek kartta, aralarında ince çizgiyle.</summary>
+/// <summary>Özet şeridindeki bir sayı. Uyarı ise kırmızı görünür.</summary>
+public record SeritBolumu(string Baslik, string Deger, string Aciklama, string Simge, bool Uyari = false);
+
+/// <summary>Ekranın üstündeki şerit: özet sayılar tek kartta, aralarında ince çizgiyle.</summary>
 public class OzetSeridi : TemaliKontrol
 {
-    private PanelOzeti _ozet = new(0, 0, 0, 0, 0, 0);
+    private SeritBolumu[] _bolumler = [];
 
-    public void Doldur(PanelOzeti ozet)
+    public void Doldur(params SeritBolumu[] bolumler)
     {
-        _ozet = ozet;
+        _bolumler = bolumler;
         Invalidate();
     }
+
+    public void Doldur(PanelOzeti o) => Doldur(
+        new SeritBolumu("TL mevduat", $"{o.TlMevduat:c0}", "Döviz hariç", Simgeler.Cuzdan),
+        new SeritBolumu("Aktif müşteri", $"{o.AktifMusteri:n0}", $"{o.AktifHesap:n0} aktif hesap", Simgeler.Musteriler),
+        new SeritBolumu("İşlemler", $"{o.Son30GunIslem:n0}", $"Son 30 gün · Bugün {o.BugunkuIslem:n0}", Simgeler.Havale),
+        new SeritBolumu("Şüpheli işlemler", $"{o.BekleyenSupheli:n0}", "İnceleme bekliyor", Simgeler.Uyari, Uyari: true));
 
     protected override void Ciz(Graphics g)
     {
         var r = Tema.Renkler;
         Cizim.Kart(g, ClientSize);
-        var o = _ozet;
-        Bolum(g, 0, "TL mevduat", $"{o.TlMevduat:c0}", "Döviz hariç", Simgeler.Cuzdan, r.Metin, r.Vurgu, r.SeciliZemin);
-        Bolum(g, 1, "Aktif müşteri", $"{o.AktifMusteri:n0}", $"{o.AktifHesap:n0} aktif hesap", Simgeler.Musteriler, r.Metin, r.Vurgu, r.SeciliZemin);
-        Bolum(g, 2, "İşlemler", $"{o.Son30GunIslem:n0}", $"Son 30 gün · Bugün {o.BugunkuIslem:n0}", Simgeler.Havale, r.Metin, r.Vurgu, r.SeciliZemin);
-        Bolum(g, 3, "Şüpheli işlemler", $"{o.BekleyenSupheli:n0}", "İnceleme bekliyor", Simgeler.Uyari, r.Negatif, r.Negatif, r.UyariZemin);
+        for (int i = 0; i < _bolumler.Length; i++)
+        {
+            var b = _bolumler[i];
+            Bolum(g, i, b.Baslik, b.Deger, b.Aciklama, b.Simge,
+                b.Uyari ? r.Negatif : r.Metin, b.Uyari ? r.Negatif : r.Vurgu, b.Uyari ? r.UyariZemin : r.SeciliZemin);
+        }
     }
 
     private void Bolum(Graphics g, int sira, string baslik, string deger, string aciklama, string simge,
         Color degerRengi, Color simgeRengi, Color simgeZemini)
     {
         var r = Tema.Renkler;
-        int genislik = Width / 4;
+        int genislik = Width / _bolumler.Length;
         bool dar = genislik < 230; // küçük ekran: simge çizilmez, yer yazıya kalır
         int x = sira * genislik + (dar ? 16 : 26), yaziGenisligi = genislik - (dar ? 24 : 94);
         if (sira > 0)

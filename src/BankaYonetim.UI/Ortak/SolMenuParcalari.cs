@@ -61,8 +61,8 @@ public class MenuCizici
     /// <summary>Açık olan ekranın menü öğesi.</summary>
     public AccordionControlElement? Secili { get; private set; }
 
-    public AccordionControlElement? RozetliOge { get; set; }
-    public int RozetSayisi { get; private set; }
+    /// <summary>Menü öğesinin sağında gösterilecek sayılar (ör. bekleyen onaylar).</summary>
+    private Dictionary<AccordionControlElement, int> _rozetler = [];
 
     public MenuCizici(AccordionControl menu)
     {
@@ -72,9 +72,10 @@ public class MenuCizici
 
     public void SimgeVer(AccordionControlElement oge, string simge) => _simgeler[oge] = simge;
 
-    public void Guncelle(AccordionControlElement? secili, int rozetSayisi)
+    public void Guncelle(AccordionControlElement? secili, params (AccordionControlElement Oge, int Sayi)[] rozetler)
     {
-        (Secili, RozetSayisi) = (secili, rozetSayisi);
+        Secili = secili;
+        _rozetler = rozetler.ToDictionary(r => r.Oge, r => r.Sayi);
         _menu.Refresh();
     }
 
@@ -103,9 +104,9 @@ public class MenuCizici
         e.Cache.DrawString(e.Element.Text, secili ? Cizim.MenuSecili : Cizim.MenuOgesi, renk,
             new Rectangle(kutu.X + 46, kutu.Y, kutu.Width - 50, kutu.Height), SolaYasla);
 
-        if (e.Element == RozetliOge && RozetSayisi > 0)
+        if (_rozetler.GetValueOrDefault(e.Element) is > 0 and var adet)
         {
-            string sayi = RozetSayisi > 999 ? "999+" : RozetSayisi.ToString();
+            string sayi = adet > 999 ? "999+" : adet.ToString();
             int genislik = Cizim.Genislik(sayi, Cizim.Kucuk) + 18;
             var rozet = new Rectangle(kutu.Right - genislik - 12, kutu.Y + (kutu.Height - 24) / 2, genislik, 24);
             e.Cache.FillRoundedRectangle(Tema.Menu.RozetZemin, rozet, new CornerRadius(12));

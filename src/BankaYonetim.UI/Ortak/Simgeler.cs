@@ -25,6 +25,10 @@ public static class Simgeler
     public const string Takvim = "<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4M17 3v4M3 10h18'/>";
     public const string Cuzdan = "<path d='M20 8V6a2 2 0 0 0 -2 -2H5a3 3 0 0 0 0 6h16v10H5a3 3 0 0 1 -3 -3V7'/><path d='M21 13h-5a2 2 0 0 0 0 4h5'/>";
 
+    public const string Onay = "<path d='M21 11v8a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2h10'/><path d='M8 11l4 4L22 5'/>";
+    public const string GunSonu = "<rect x='3' y='5' width='18' height='16' rx='2'/><path d='M7 3v4M17 3v4M3 10h18'/><path d='M9 15.5l2 2l4 -4'/>";
+    public const string Denetim = "<circle cx='10' cy='10' r='7'/><path d='M15.2 15.2L21 21'/><path d='M7 8.5h6M7 11.5h4'/>";
+
     private static readonly ConcurrentDictionary<(string, int), SvgImage> Svgler = new();
     private static readonly ConcurrentDictionary<(string, int, int), Image> Resimler = new();
 

@@ -8,7 +8,8 @@ public class UstCubuk : TemaliKontrol
     private readonly SimpleButton _tema = Dugme("btnTema");
     private readonly SimpleButton _oturum = Dugme("btnOturumuKapat");
     private readonly SimpleButton _cikis = Dugme("btnCikis");
-    private string _sube = "";
+    private string _sube = "", _gun = "";
+    private bool _dikkat;
 
     public event EventHandler? OturumuKapatTiklandi;
     public event EventHandler? CikisTiklandi;
@@ -29,6 +30,14 @@ public class UstCubuk : TemaliKontrol
     public void SubeYaz(string sube)
     {
         _sube = sube;
+        Invalidate();
+    }
+
+    /// <summary>Şubenin yanında açık iş gününü yazar. Gün geride kaldıysa ya da demo tarihindeyse kırmızı görünür.</summary>
+    public void GunYaz(DateTime bugun, int geride, bool demo)
+    {
+        _gun = $"İş günü {bugun:dd.MM.yyyy}" + (geride > 0 ? $" ({geride} gün geride)" : demo ? " (demo tarihi)" : "");
+        _dikkat = geride > 0 || demo;
         Invalidate();
     }
 
@@ -79,12 +88,15 @@ public class UstCubuk : TemaliKontrol
         g.Clear(r.Yuzey);
         g.DrawImage(Simgeler.Resim(Simgeler.Banka, r.Vurgu, 20), 36, 21, 20, 20);
         Cizim.Metin(g, _sube, Cizim.MenuSecili, r.Metin, new Rectangle(67, 16, 400, 32));
+        int x = 67 + Cizim.Genislik(_sube, Cizim.MenuSecili) + 18;
+        // Küçük ekranda düğmelerin üstüne taşmasın.
+        Cizim.Metin(g, _gun, Cizim.Normal, _dikkat ? r.Negatif : r.IkincilMetin, new Rectangle(x, 16, Math.Max(0, _tema.Left - x - 8), 32));
         using var kalem = new Pen(r.Kenarlik);
         g.DrawLine(kalem, 0, Height - 1, Width, Height - 1);
     }
 }
 
-/// <summary>Her ekranın üstündeki başlık satırı: solda ekranın adı, sağda bugünün tarihi.</summary>
+/// <summary>Her ekranın üstündeki başlık satırı: solda ekranın adı, sağda iş gününün tarihi.</summary>
 public class SayfaBasligi(string baslik) : TemaliKontrol
 {
     protected override void Ciz(Graphics g)
@@ -93,7 +105,7 @@ public class SayfaBasligi(string baslik) : TemaliKontrol
         g.Clear(r.Zemin);
         Cizim.Metin(g, baslik, Cizim.SayfaBasligi, r.Metin, new Rectangle(0, 0, Width / 2, Height));
 
-        string tarih = DateTime.Now.ToString("d MMMM yyyy, dddd");
+        string tarih = Takvim.Bugun.ToString("d MMMM yyyy, dddd");
         int genislik = Cizim.Genislik(tarih, Cizim.Normal);
         Cizim.Metin(g, tarih, Cizim.Normal, r.IkincilMetin, new Rectangle(Width - genislik - 2, 0, genislik + 2, Height));
         g.DrawImage(Simgeler.Resim(Simgeler.Takvim, r.IkincilMetin, 16), Width - genislik - 28, Height / 2 - 8, 16, 16);

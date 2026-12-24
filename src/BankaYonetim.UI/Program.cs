@@ -34,7 +34,10 @@ static class Program
         YapayZekayiHazirla(risk);
 
         // Giriş kilidi sayaçları bu nesnede tutulduğu için oturum kapatılıp açılsa da aynı nesne kullanılır.
-        var kimlik = new KimlikServisi(baglam);
+        var isGunu = new IsGunuServisi(baglam);
+        Takvim.Baslat(isGunu);
+        var denetim = new DenetimServisi(baglam, isGunu);
+        var kimlik = new KimlikServisi(baglam, denetim: denetim);
 
         var komutSatiriGirisi = KomutSatirindanGiris(args, kimlik);
 
@@ -50,9 +53,16 @@ static class Program
                 personel = giris.GirisYapan;
             }
 
-            using var anaForm = new AnaForm(baglam, personel, risk) { AcilisEkrani = KomutSatirindanEkran(args) };
+            denetim.Kullanici = personel;
+            denetim.Yaz("Oturum açıldı", personel.KullaniciAdi);
+            baglam.SaveChanges();
+
+            using var anaForm = new AnaForm(baglam, personel, risk, isGunu, denetim) { AcilisEkrani = KomutSatirindanEkran(args) };
             args = []; // açılış ekranı yalnızca ilk açılışta kullanılır
             Application.Run(anaForm);
+            denetim.Yaz("Oturum kapandı", personel.KullaniciAdi);
+            baglam.SaveChanges();
+            denetim.Kullanici = null;
             if (!anaForm.OturumKapatildi)
                 return;
         }

@@ -21,16 +21,18 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
 
     private readonly IHesapServisi _hesaplar;
     private readonly IIslemServisi _islemler;
+    private readonly OnayServisi _onaylar;
     private readonly Personel _personel;
 
     /// <summary>Alıcı IBAN'ı geçerli ve havaleye uygunsa onun bilgisi, değilse null.</summary>
     private HesapOnizleme? _alici;
 
-    public HavaleControl(IHesapServisi hesaplar, IIslemServisi islemler, Personel personel)
+    public HavaleControl(IHesapServisi hesaplar, IIslemServisi islemler, OnayServisi onaylar, Personel personel)
     {
         InitializeComponent();
         _hesaplar = hesaplar;
         _islemler = islemler;
+        _onaylar = onaylar;
         _personel = personel;
         HesapSecici.Ayarla(lueGonderen);
         Yenile();
@@ -132,6 +134,13 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
         {
             (giden, _) = _islemler.Havale(gonderen.Iban, _alici.Iban, tutar, txtAciklama.Text.Trim(), _personel);
         }
+        catch (OnayGerekliException hata)
+        {
+            if (OnayaGonder.Sor(this, hata,
+                    () => _onaylar.HavaleIste(gonderen.Iban, _alici.Iban, tutar, txtAciklama.Text.Trim(), _personel, hata)))
+                Temizle();
+            return;
+        }
         catch (BankaException hata)
         {
             // Hata olursa iki hesabın bakiyesi de değişmeden kalır (transaction geri alınır).
@@ -145,6 +154,11 @@ public partial class HavaleControl : XtraUserControl, IYenilenebilir
         XtraMessageBox.Show(this, $"Havale tamamlandı.\n\nGönderenin yeni bakiyesi: {yeniBakiye:n2} {gonderen.ParaBirimi}",
             "Havale", MessageBoxButtons.OK, MessageBoxIcon.Information);
         RiskUyarisi.GerekirseGoster(this, giden);
+        Temizle();
+    }
+
+    private void Temizle()
+    {
         txtAlici.Text = "";
         spnTutar.Value = 0;
         txtAciklama.Text = "";
