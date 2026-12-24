@@ -109,7 +109,7 @@ public class RiskServisi
 
     private void GecmisiPuanla(IReadOnlyList<(Islem Islem, RiskOzellikleri Ozellikler)> islemler)
     {
-        foreach (var (islem, ozellikler) in islemler)
+        foreach (var (islem, ozellikler) in islemler.Where(i => !i.Islem.Otomatik))
             SonucuYaz(islem, _analizci!.Analiz(ozellikler));
         _baglam.SaveChanges();
     }

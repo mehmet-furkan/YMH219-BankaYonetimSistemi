@@ -163,6 +163,9 @@ namespace BankaYonetim.Data.Migrations
                     b.Property<int?>("KarsiHesapId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Otomatik")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PersonelId")
                         .HasColumnType("INTEGER");
 

@@ -22,6 +22,9 @@ public class Islem : VarlikTabani
     public int PersonelId { get; set; }
     public Personel? Personel { get; set; }
 
+    /// <summary>Gün sonunun kendisinin oluşturduğu kayıt (faiz, vade aktarımı). Yapay zekâ bunları puanlamaz.</summary>
+    public bool Otomatik { get; set; }
+
     /// <summary>Yapay zekânın verdiği risk puanı (0-100).</summary>
     public int RiskPuani { get; set; }
     public string RiskNedeni { get; set; } = "";
