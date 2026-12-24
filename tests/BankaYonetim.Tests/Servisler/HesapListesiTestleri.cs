@@ -88,9 +88,10 @@ public class HesapListesiTestleri : ServisTestTabani
     public void VadeSonuFaizi_BugundenVadeyeKadarHesaplar()
     {
         // 10.000 × 0,40 × 73 / 365 = 800,00
-        Assert.Equal(800m, _hesaplar.VadeSonuFaizi(10_000m, 0.40m, Simdi.AddDays(73)));
+        var faiz = _hesaplar.VadeSonuFaizi(10_000m, 0.40m, Simdi.AddDays(73));
+        Assert.Equal((800m, 140m, 660m), (faiz.Brut, faiz.Stopaj, faiz.Net));
         // Tutar ya da oran girilmemişse önizleme 0 gösterir, hata vermez.
-        Assert.Equal(0m, _hesaplar.VadeSonuFaizi(0m, 0.40m, Simdi.AddDays(73)));
-        Assert.Equal(0m, _hesaplar.VadeSonuFaizi(10_000m, 0m, Simdi.AddDays(73)));
+        Assert.Equal(0m, _hesaplar.VadeSonuFaizi(0m, 0.40m, Simdi.AddDays(73)).Brut);
+        Assert.Equal(0m, _hesaplar.VadeSonuFaizi(10_000m, 0m, Simdi.AddDays(73)).Brut);
     }
 }

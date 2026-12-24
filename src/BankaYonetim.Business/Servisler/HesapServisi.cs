@@ -37,13 +37,16 @@ public class HesapServisi : IHesapServisi
         return Ac(new VadesizHesap { GunlukLimit = gunlukLimit }, musteriId, personel, ilkYatirma);
     }
 
-    public VadeliHesap VadeliAc(int musteriId, Personel personel, DateTime vadeBitis, decimal faizOrani, decimal ilkYatirma = 0)
+    public VadeliHesap VadeliAc(int musteriId, Personel personel, DateTime vadeBitis, decimal faizOrani, decimal ilkYatirma,
+        VadeTalimati talimat = VadeTalimati.Yenile)
     {
         if (vadeBitis.Date <= _saat().Date)
             throw new GecersizGirdiException("Vade bitiş tarihi bugünden sonra olmalı.");
         if (faizOrani <= 0 || faizOrani >= 1)
             throw new GecersizGirdiException("Faiz oranı 0 ile 1 arasında olmalı (ör. 0,40 = %40).");
-        return Ac(new VadeliHesap { VadeBitis = vadeBitis.Date, FaizOrani = faizOrani }, musteriId, personel, ilkYatirma);
+        if (ilkYatirma <= 0)
+            throw new GecersizGirdiException("Vadeli hesap için ilk yatırma tutarı girilmeli; hesaba sonradan para eklenemez.");
+        return Ac(new VadeliHesap { VadeBitis = vadeBitis.Date, FaizOrani = faizOrani, Talimat = talimat }, musteriId, personel, ilkYatirma);
     }
 
     public DovizHesap DovizAc(int musteriId, Personel personel, ParaBirimi paraBirimi, decimal ilkYatirma = 0)
@@ -118,8 +121,8 @@ public class HesapServisi : IHesapServisi
             .ToList();
     }
 
-    public decimal VadeSonuFaizi(decimal anapara, decimal faizOrani, DateTime vadeBitis) =>
-        anapara <= 0 || faizOrani <= 0 ? 0m : VadeliHesap.BasitFaiz(anapara, faizOrani, _saat(), vadeBitis);
+    public FaizSonucu VadeSonuFaizi(decimal anapara, decimal faizOrani, DateTime vadeBitis) =>
+        anapara <= 0 || faizOrani <= 0 ? new FaizSonucu(0m, 0m) : VadeliHesap.FaizOnizle(anapara, faizOrani, _saat(), vadeBitis);
 
     /// <summary>Bütün hesap türleri için ortak açılış adımları (generic: T hangi hesap türüyse o döner).</summary>
     private T Ac<T>(T hesap, int musteriId, Personel personel, decimal ilkYatirma) where T : Hesap

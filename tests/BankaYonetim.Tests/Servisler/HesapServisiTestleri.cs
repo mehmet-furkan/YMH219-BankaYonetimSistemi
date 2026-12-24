@@ -51,7 +51,8 @@ public class HesapServisiTestleri : ServisTestTabani
     [Fact]
     public void VadeliHesap_GecmisVadeyleAcilamaz()
     {
-        Assert.Throws<GecersizGirdiException>(() => _hesaplar.VadeliAc(_musteriId, Gise, Simdi.AddDays(-1), 0.40m));
+        Assert.Throws<GecersizGirdiException>(() => _hesaplar.VadeliAc(_musteriId, Gise, Simdi.AddDays(-1), 0.40m, 10_000m));
+        Assert.Throws<GecersizGirdiException>(() => _hesaplar.VadeliAc(_musteriId, Gise, Simdi.AddMonths(3), 0.40m, 0m));
         var h = _hesaplar.VadeliAc(_musteriId, Gise, Simdi.AddMonths(3), 0.40m, 10_000m);
         Assert.Equal(10_000m, h.Bakiye);
     }

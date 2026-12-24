@@ -44,3 +44,9 @@ public class VadeDolmadiException : BankaException
     public VadeDolmadiException(DateTime vadeBitis)
         : base($"Vadeli hesaptan vade dolmadan ({vadeBitis:dd.MM.yyyy}) para çekilemez.") { }
 }
+
+public class VadeIslenmediException : BankaException
+{
+    public VadeIslenmediException()
+        : base("Hesabın vadesi doldu ama faizi henüz işlenmedi. Para, gün sonu çalıştırıldıktan sonra çekilebilir.") { }
+}

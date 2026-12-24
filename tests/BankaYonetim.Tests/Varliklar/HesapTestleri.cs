@@ -1,3 +1,4 @@
+using BankaYonetim.Entities;
 using BankaYonetim.Entities.Hatalar;
 using BankaYonetim.Entities.Hesaplar;
 
@@ -68,14 +69,52 @@ public class HesapTestleri
     }
 
     [Fact]
-    public void Vadeli_VadeDolmadan_Cekilemez_DolunccaCekilir()
+    public void Vadeli_VadeDolmadan_Cekilemez_FaizIslenince_Cekilir()
     {
-        var h = new VadeliHesap { Iban = "TR00V", AcilisTarihi = Bugun, VadeBitis = Bugun.AddDays(32), FaizOrani = 0.40m };
+        var h = new VadeliHesap { Iban = "TR00V", AcilisTarihi = Bugun, VadeBitis = Bugun.AddDays(32), FaizOrani = 0.40m,
+            Talimat = VadeTalimati.VadesizeAktar };
         h.ParaYatir(5000m);
         Assert.Throws<VadeDolmadiException>(() => h.ParaCek(100m, Bugun.AddDays(10)));
+        Assert.Throws<VadeIslenmediException>(() => h.ParaCek(100m, Bugun.AddDays(32)));
+
+        var faiz = h.VadeyiIsle(Bugun.AddDays(32)); // 5000 × 0,40 × 32 / 365 = 175,34; stopaj %17,5 = 30,68
+        Assert.Equal((175.34m, 30.68m), (faiz.Brut, faiz.Stopaj));
         h.ParaCek(100m, Bugun.AddDays(32));
-        Assert.Equal(4900m, h.Bakiye);
+        Assert.Equal(5044.66m, h.Bakiye);
+        Assert.Throws<BankaException>(() => h.VadeyiIsle(Bugun.AddDays(33))); // ikinci kez faiz yok
     }
+
+    [Fact]
+    public void Vadeli_DonemOrtasindaParaEklenemez()
+    {
+        var h = new VadeliHesap { AcilisTarihi = Bugun, VadeBitis = Bugun.AddDays(73), FaizOrani = 0.40m };
+        h.ParaYatir(10_000m);
+        Assert.Throws<BankaException>(() => h.ParaYatir(90_000m));
+        Assert.Equal(10_000m, h.Bakiye);
+    }
+
+    [Fact]
+    public void Vadeli_Yenilenince_YeniDonemYeniAnaparaylaBaslar()
+    {
+        var h = new VadeliHesap { AcilisTarihi = Bugun, VadeBitis = Bugun.AddDays(73), FaizOrani = 0.40m };
+        h.ParaYatir(10_000m);
+
+        // Vade çoktan dolmuş olsa da yalnızca tek dönemin faizi ödenir, yeni dönem bugünden başlar.
+        var gun = Bugun.AddDays(300);
+        Assert.Equal(660m, h.VadeyiIsle(gun).Net);
+        Assert.Equal(10_660m, h.DonemAnaparasi);
+        Assert.Equal(gun.AddDays(73), h.VadeBitis);
+        Assert.Equal(0m, h.FaizHesapla(gun)); // eski dönem yeniden faiz üretmez
+        Assert.Throws<BankaException>(() => h.VadeyiIsle(gun));
+        Assert.Throws<VadeDolmadiException>(() => h.ParaCek(1m, gun));
+    }
+
+    [Theory]
+    [InlineData(6, 0.175)]
+    [InlineData(12, 0.15)]
+    [InlineData(13, 0.10)]
+    public void Stopaj_VadeyeGoreDegisir(int ay, double oran) =>
+        Assert.Equal((decimal)oran, BankaOranlari.StopajOrani(Bugun, Bugun.AddMonths(ay)));
 
     [Fact]
     public void Vadeli_FaizHesabi_VadeyeKadarIsler()

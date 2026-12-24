@@ -337,12 +337,31 @@ namespace BankaYonetim.Data.Migrations
                 {
                     b.HasBaseType("BankaYonetim.Entities.Hesaplar.Hesap");
 
+                    b.Property<decimal>("DonemAnaparasi")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("DonemBaslangici")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("FaizOrani")
                         .HasPrecision(6, 4)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IncelemeGerekli")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Talimat")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("VadeTalimati");
+
                     b.Property<DateTime>("VadeBitis")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("VadeIslendi")
+                        .HasColumnType("INTEGER");
 
                     b.HasDiscriminator().HasValue("Vadeli");
                 });

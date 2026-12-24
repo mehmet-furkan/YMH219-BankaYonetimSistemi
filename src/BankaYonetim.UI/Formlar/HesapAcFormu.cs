@@ -84,11 +84,11 @@ public partial class HesapAcFormu : XtraForm
         }
 
         decimal anapara = spnIlkYatirma.Value;
-        decimal faiz = _hesaplar.VadeSonuFaizi(anapara, spnFaiz.Value / 100m, vade);
+        var faiz = _hesaplar.VadeSonuFaizi(anapara, spnFaiz.Value / 100m, vade);
         int gun = (vade.Date - DateTime.Today).Days;
         lblOnizleme.Text = anapara <= 0
             ? $"Vade {gun} gün. Faiz önizlemesi için ilk yatırma tutarını girin."
-            : $"Vade {gun} gün. Vade sonunda faiz: {faiz:c2}, toplam: {anapara + faiz:c2}";
+            : $"Vade {gun} gün. Faiz: {faiz.Brut:c2}, stopaj: {faiz.Stopaj:c2}\nVade sonunda ele geçen: {anapara + faiz.Net:c2}";
     }
 
     private void btnAc_Click(object? sender, EventArgs e)

@@ -104,7 +104,12 @@ public class BankaDbContext : DbContext
                 .HasForeignKey(h => h.MusteriId).OnDelete(DeleteBehavior.Restrict);
         });
         mb.Entity<VadesizHesap>().Property(h => h.GunlukLimit).HasPrecision(18, 2);
-        mb.Entity<VadeliHesap>().Property(h => h.FaizOrani).HasPrecision(6, 4);
+        mb.Entity<VadeliHesap>(e =>
+        {
+            e.Property(h => h.FaizOrani).HasPrecision(6, 4);
+            e.Property(h => h.DonemAnaparasi).HasPrecision(18, 2);
+            e.Property(h => h.Talimat).HasColumnName("VadeTalimati").HasConversion<string>().HasMaxLength(15);
+        });
 
         mb.Entity<Islem>(e =>
         {

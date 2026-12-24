@@ -31,20 +31,32 @@ public abstract class Hesap : VarlikTabani
     /// <summary>Verilen tarihe kadar işlemiş faiz. Her hesap türü kendine göre hesaplar.</summary>
     public abstract decimal FaizHesapla(DateTime tarih);
 
-    public void ParaYatir(decimal tutar)
+    public virtual void ParaYatir(decimal tutar)
     {
-        AktifOldugunuDenetle();
-        TutarDogrula(tutar);
+        YatirmaDenetle(tutar);
         Bakiye += tutar;
     }
 
     public void ParaCek(decimal tutar, DateTime tarih)
     {
+        CekimDenetle(tutar, tarih);
+        Bakiye -= tutar;
+    }
+
+    /// <summary>Yatırma kurallarını bakiyeyi değiştirmeden denetler; uygun değilse hata fırlatır.</summary>
+    public void YatirmaDenetle(decimal tutar)
+    {
         AktifOldugunuDenetle();
         TutarDogrula(tutar);
-        var engel = CekimEngeli(tutar, tarih);
-        if (engel is not null) throw engel;
-        Bakiye -= tutar;
+        if (YatirmaEngeli() is { } engel) throw engel;
+    }
+
+    /// <summary>Çekim kurallarını bakiyeyi değiştirmeden denetler; uygun değilse hata fırlatır.</summary>
+    public void CekimDenetle(decimal tutar, DateTime tarih)
+    {
+        AktifOldugunuDenetle();
+        TutarDogrula(tutar);
+        if (CekimEngeli(tutar, tarih) is { } engel) throw engel;
     }
 
     public bool CekilebilirMi(decimal tutar, DateTime tarih) =>
@@ -56,6 +68,12 @@ public abstract class Hesap : VarlikTabani
     /// </summary>
     protected virtual BankaException? CekimEngeli(decimal tutar, DateTime tarih) =>
         tutar > Bakiye ? new YetersizBakiyeException(Bakiye, tutar) : null;
+
+    /// <summary>Para girişini engelleyen bir kural varsa onu anlatan hata, yoksa null.</summary>
+    protected virtual BankaException? YatirmaEngeli() => null;
+
+    /// <summary>Gün sonunda hesaplanan faizi bakiyeye ekler; yalnızca hesap türünün kendisi çağırabilir.</summary>
+    protected void FaizEkle(decimal netFaiz) => Bakiye += netFaiz;
 
     public void Kapat(DateTime tarih)
     {
