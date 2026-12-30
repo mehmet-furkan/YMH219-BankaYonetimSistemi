@@ -12,7 +12,7 @@ Tasarım belgesi: [docs/tasarim.md](docs/tasarim.md)
 - **Müşteriler:** bireysel ve kurumsal müşteri ekleme, düzenleme, silme ya da pasife alma; TCKN, e-posta ve telefon doğrulaması.
 - **Hesaplar:** vadesiz, vadeli ve döviz hesabı; IBAN otomatik üretilir, vade sonu faizi ve stopajı önceden gösterilir.
 - **Para işlemleri:** yatırma, çekme ve havale. Havale tek veritabanı işlemiyle yapılır: ya iki hesap birden güncellenir ya hiçbiri.
-- **İşlem geçmişi:** tarih, tür, tutar ve metne göre süzme.
+- **İşlem geçmişi:** tarih, tür, tutar ve metne göre filtreleme.
 - **Panel:** özet kartlar, 30 günlük para akışı grafiği, şubelere göre mevduat.
 - **Şüpheli işlemler:** risk puanı ve nedenleri, inceleme kararı, modeli yeniden eğitme.
 - **Hesap dökümü:** önizleme, PDF ve Excel çıktısı. Tablolar sağ tıkla Excel'e aktarılır.

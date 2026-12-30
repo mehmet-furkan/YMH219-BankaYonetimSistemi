@@ -60,7 +60,7 @@ partial class IslemGecmisiControl
         btnTemizle.Location = new Point(564, 8);
         btnTemizle.Size = new Size(130, 28);
         btnTemizle.TabIndex = 6;
-        btnTemizle.Text = "Süzgeçleri temizle";
+        btnTemizle.Text = "Filtreleri temizle";
         btnTemizle.Click += btnTemizle_Click;
         pnlUst.Controls.Add(btnTemizle);
         // 2. satır: tutar aralığı ve metin araması

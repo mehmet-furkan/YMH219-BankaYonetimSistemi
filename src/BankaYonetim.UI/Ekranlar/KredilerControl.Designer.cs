@@ -45,7 +45,7 @@ partial class KredilerControl
         //
         // gvKrediler
         //
-        Duzen.Tablo(gridKrediler, gvKrediler, "Krediler", "Bu süzgece uyan kredi ya da başvuru yok.",
+        Duzen.Tablo(gridKrediler, gvKrediler, "Krediler", "Bu filtreye uyan kredi ya da başvuru yok.",
             Duzen.Sutun("KrediNo", "Kredi no", 75),
             Duzen.Sutun("Musteri", "Müşteri", 160),
             Duzen.Sutun("BasvuruZamani", "Başvuru", 85, "dd.MM.yyyy"),

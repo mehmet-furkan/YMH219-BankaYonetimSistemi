@@ -86,7 +86,7 @@ partial class OnayMerkeziControl
         });
         gvTalepler.FocusedRowChanged += gvTalepler_FocusedRowChanged;
         gvTalepler.RowCellStyle += gvTalepler_RowCellStyle;
-        BosTablo.Yaz(gvTalepler, "Bu süzgece uyan onay talebi yok.");
+        BosTablo.Yaz(gvTalepler, "Bu filtreye uyan onay talebi yok.");
         //
         // pnlAlt: yöneticinin karar düğmeleri
         //
