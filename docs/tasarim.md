@@ -35,7 +35,7 @@ Bir banka şubesinde çalışan personelin kullandığı bir masaüstü uygulama
 ## 3. Kısıtlar
 
 - Visual Studio 2026, C#, .NET 10, Windows Forms.
-- DevExpress 26.1.5 bilgisayarda kurulu. Deneme süresi dolduğu için arayüzde "trial" filigranı görünecek; föy bunu kabul ediyor.
+- DevExpress 26.1.5 bilgisayarda kurulu. Kurulum dosyası etkin lisansla derlenir.
 - Access dışında bir veritabanı. **SQLite + Entity Framework Core** seçildi:
   - Kurulum gerektirmiyor, başka bir bilgisayarda da direkt çalışır.
   - Föy EF Core'u öneriyor.

@@ -59,7 +59,7 @@ Testler için: `dotnet test`
 
 Eski bir sürümün veritabanı varsa açılışta yeni sürüme taşınır; önce aynı klasöre `banka-yedek-….db` adıyla kopyası alınır. Program birkaç gün açılmadıysa yönetici önce Gün Sonu ekranından geride kalan günleri kapatır.
 
-DevExpress deneme sürümüyle geliştirildiği için açılışta ve çıktılarda deneme uyarısı görünebilir.
+Derlemek için etkin bir DevExpress lisansı gerekir; lisanssız derlemede deneme uyarısı görünür.
 
 ### Demo kullanıcıları
 **Yalnızca demo içindir**; gerçek bir hesaba ya da kişiye ait değildir.
@@ -76,7 +76,7 @@ Inno Setup 6 kuruluyken:
 powershell -ExecutionPolicy Bypass -File kurulum/paketle.ps1
 ```
 
-Çıktı `artifacts/kurulum` klasörüne yazılır. Hazır kurulum dosyası bu repoda paylaşılmıyor, çünkü DevExpress deneme lisansı bileşenlerin dağıtılmasına izin vermiyor.
+Çıktı `artifacts/kurulum` klasörüne yazılır. Hazır kurulum dosyası [Releases](https://github.com/mehmet-furkan/YMH219-BankaYonetimSistemi/releases) sayfasındadır; kurmak için .NET ya da DevExpress gerekmez.
 
 ## Teknolojiler
 - C# / .NET 10, Windows Forms
