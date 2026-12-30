@@ -16,14 +16,17 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
 {
     private const int SonIslemSayisi = 15;
     private const int EnFazlaDilim = 4;
+    private const int EnAzHalka = 150;
 
     private readonly IPanelServisi _panel;
     private readonly IIslemServisi _islemler;
+    private int _dilimSayisi;
 
     public PanelEkraniControl(IPanelServisi panel, IIslemServisi islemler)
     {
         InitializeComponent();
         pastaGrafik.SizeChanged += (_, _) => HalkaYazisiniAyarla();
+        kartPasta.SizeChanged += (_, _) => HalkayiYerlestir();
         _panel = panel;
         _islemler = islemler;
         Tema.Degisti += GrafikleriBoya;
@@ -57,13 +60,29 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
             (() => Tema.Renkler.Cikis, "Çıkış", $"{akislar.Sum(a => a.Cikis):c0}"));
     }
 
-    /// <summary>Şube sayısı dörtten fazlaysa küçük şubeler "Diğer şubeler" diliminde toplanır.</summary>
     /// <summary>Halkanın ortasındaki toplam, küçük ekranda sığmadığı için gizlenir.</summary>
     private void HalkaYazisiniAyarla()
     {
         if (pastaGrafik.Series[0].View is DoughnutSeriesView halka)
-            halka.TotalLabel.Visible = Math.Min(pastaGrafik.Width, pastaGrafik.Height) >= 150;
+            halka.TotalLabel.Visible = Math.Min(pastaGrafik.Width, pastaGrafik.Height) >= EnAzHalka;
     }
+
+    /// <summary>
+    /// Açıklama normalde halkanın altındadır. Kart kısa kalınca (küçük ekran) halka küçülmesin diye sağına geçer.
+    /// </summary>
+    private void HalkayiYerlestir()
+    {
+        const int ust = 50, alt = 14;
+        int altta = 28 + _dilimSayisi * 28;
+        int halka = kartPasta.Height - ust - alt;
+        bool yanda = kartPasta.Height - ust - altta < EnAzHalka && kartPasta.Width >= halka + 230;
+        kartPasta.Padding = yanda
+            ? new Padding(16, ust, kartPasta.Width - 16 - halka, alt)
+            : new Padding(16, ust, 16, altta);
+        kartPasta.AciklamaSolunuAyarla(yanda ? 16 + halka + 16 : 0);
+    }
+
+    /// <summary>Şube sayısı dörtten fazlaysa küçük şubeler "Diğer şubeler" diliminde toplanır.</summary>
 
     private void HalkayiDoldur(IReadOnlyList<SubeMevduati> subeler)
     {
@@ -72,7 +91,8 @@ public partial class PanelEkraniControl : XtraUserControl, IYenilenebilir
             : [.. subeler.Take(EnFazlaDilim - 1),
                new SubeMevduati("Diğer şubeler", subeler.Skip(EnFazlaDilim - 1).Sum(s => s.TlMevduat))];
         pastaGrafik.Series[0].DataSource = dilimler;
-        kartPasta.Padding = new Padding(16, 50, 16, 28 + dilimler.Count * 28);
+        _dilimSayisi = dilimler.Count;
+        HalkayiYerlestir();
         kartPasta.AciklamaYaz(altAlta: true, dilimler
             .Select((d, i) => ((Func<Color>)(() => DilimRengi(i)), d.Sube, $"{d.TlMevduat:c0}")).ToArray());
     }

@@ -8,6 +8,7 @@ public class KartPaneli : TemaliKontrol
     private string _not = "";
     private IReadOnlyList<(Func<Color> Renk, string Ad, string Deger)> _aciklamalar = [];
     private bool _altAlta;
+    private int _aciklamaSolu;
 
     public KartPaneli(string baslik)
     {
@@ -28,6 +29,16 @@ public class KartPaneli : TemaliKontrol
         Invalidate();
     }
 
+    /// <summary>
+    /// Alt alta açıklamanın başladığı yatay konum. 0 ise açıklama kartın dibindedir;
+    /// büyükse grafiğin sağında, dikeyde ortalı durur (küçük ekran).
+    /// </summary>
+    public void AciklamaSolunuAyarla(int sol)
+    {
+        _aciklamaSolu = sol;
+        Invalidate();
+    }
+
     protected override void Ciz(Graphics g)
     {
         var r = Tema.Renkler;
@@ -36,7 +47,10 @@ public class KartPaneli : TemaliKontrol
         if (_not != "")
             Cizim.Metin(g, _not, Cizim.Normal, r.IkincilMetin, new Rectangle(Width / 2, 18, Width / 2 - 24, 28), saga: true);
 
-        int x = 24, y = _altAlta ? Height - 20 - _aciklamalar.Count * 28 : 50;
+        bool yanda = _altAlta && _aciklamaSolu > 0;
+        int x = yanda ? _aciklamaSolu : 24;
+        int y = yanda ? Padding.Top + (Height - Padding.Vertical - _aciklamalar.Count * 28) / 2
+            : _altAlta ? Height - 20 - _aciklamalar.Count * 28 : 50;
         foreach (var (renk, ad, deger) in _aciklamalar)
         {
             using var nokta = new SolidBrush(renk());
@@ -45,7 +59,7 @@ public class KartPaneli : TemaliKontrol
             Cizim.Metin(g, ad, Cizim.Normal, _altAlta ? r.Metin : r.IkincilMetin, new Rectangle(x + 18, y, adGenisligi + 4, 28));
             if (_altAlta)
             {
-                Cizim.Metin(g, deger, Cizim.NormalKalin, r.Metin, new Rectangle(Width / 2, y, Width / 2 - 24, 28), saga: true);
+                Cizim.Metin(g, deger, Cizim.NormalKalin, r.Metin, new Rectangle(x + 18, y, Width - x - 42, 28), saga: true);
                 y += 28;
             }
             else
